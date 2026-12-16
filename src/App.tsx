@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CalendarCheckIcon, ChevronLeftIcon, ChevronRightIcon, FoldersIcon, PlusIcon, SearchIcon, TreePalmIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SignOutButton } from '@/components/app/auth'
+import { AccountMenu } from '@/components/app/auth'
 import { ChartPanel } from '@/components/app/chart-panel'
 import { EntryDialog, NoteDialog, ProjectsDialog, VacationDialog, type EntryTarget } from '@/components/app/dialogs'
 import { Toaster } from '@/components/app/primitives'
@@ -111,7 +111,7 @@ export default function App() {
               </span>
               <span className={cn('normal-case tracking-normal', S.status.warn ? 'font-semibold text-highlight' : 'max-md:hidden')}>{S.status.text}</span>
               <Clock />
-              <SignOutButton />
+              <AccountMenu />
             </div>
           </div>
 
