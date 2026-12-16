@@ -182,33 +182,31 @@
 .orbit-pulse { animation: orbit-pulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .orbit-twinkle, .orbit-pulse { animation: none; } }
 
-/* Ekran „Rozlicz miesiąc” */
-@keyframes settle-reveal {
-  from { clip-path: circle(0 at var(--ox) var(--oy)); }
-  to { clip-path: circle(150vmax at var(--ox) var(--oy)); }
+/* Ekran „Podsumowanie miesiąca”: tablica wyników po rozgrywce. --d = moment wejścia elementu */
+@keyframes end-open { 0% { clip-path: inset(49.8% 50%); } 40% { clip-path: inset(49.8% 0); } 100% { clip-path: inset(0); } }
+@keyframes end-flash { 0% { opacity: 0.22; } 100% { opacity: 0; } }
+@keyframes end-slam {
+  0% { opacity: 0; transform: scale(2.6); filter: blur(12px); }
+  55% { opacity: 1; transform: scale(0.96); filter: none; }
+  75% { transform: scale(1.02); }
+  100% { opacity: 1; transform: none; }
 }
-.settle-reveal { animation: settle-reveal 0.75s cubic-bezier(0.7, 0, 0.2, 1) both; }
-@keyframes settle-rise {
-  from { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(8px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-.settle-rise { animation: settle-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0s); }
-@keyframes settle-aurora { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.settle-aurora { animation: settle-aurora 36s linear infinite; }
-@keyframes settle-burst {
-  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
-  65% { opacity: 1; }
-  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: 0; }
-}
-.settle-burst { animation: settle-burst 1.5s cubic-bezier(0.1, 0.7, 0.2, 1) both; animation-delay: var(--d); }
-@keyframes settle-glow {
-  0%, 100% { filter: drop-shadow(0 0 14px var(--glow)); }
-  50% { filter: drop-shadow(0 0 34px var(--glow)); }
-}
-.settle-glow { animation: settle-glow 4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .settle-reveal, .settle-rise, .settle-aurora, .settle-burst, .settle-glow { animation: none; }
-}
+@keyframes end-line { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes end-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes end-row { from { opacity: 0; transform: translateX(90px) skewX(-14deg); } 70% { opacity: 1; transform: translateX(-5px); } to { opacity: 1; transform: none; } }
+@keyframes end-card { from { opacity: 0; transform: perspective(700px) rotateX(-70deg); } to { opacity: 1; transform: none; } }
+@keyframes end-punch { 0% { transform: scale(1.28); } 100% { transform: none; } }
+.end-open { animation: end-open 0.6s cubic-bezier(0.7, 0, 0.2, 1) both; }
+.end-flash { opacity: 0; animation: end-flash 0.45s ease-out var(--d, 0s); }
+.end-slam { animation: end-slam 0.5s cubic-bezier(0.3, 0, 0.3, 1) var(--d, 0s) both; }
+.end-line { animation: end-line 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+.end-fade { animation: end-fade 0.4s ease-out var(--d, 0s) both; }
+.end-row { animation: end-row 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+.end-card { transform-origin: top; animation: end-card 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+.end-punch { animation: end-punch 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Pominięcie albo koniec: wszystko od razu w stanie końcowym */
+.end-done, .end-done [class*="end-"] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .end-open, .end-open [class*="end-"] { animation: none; } }
 
 /* --- Centrum dowodzenia: narzędzia HUD --- */
 /* Narożniki-klamry panelu (tło-obraz, więc działa z bg-card i szkłem) */

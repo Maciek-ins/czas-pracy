@@ -24,20 +24,20 @@ const hoursTooltip = (config: ChartConfig) => (
   )} />
 )
 
-/** Środek tarczy: % etatu albo wskazany projekt. `big` = ekran rozliczenia. */
-export const Readout = ({ total, norm, hit, big, share = norm ? total / norm : 0 }: { total: number; norm: number; hit?: Slice; big?: boolean; share?: number }) => (
-  <div className="pointer-events-none absolute inset-0 grid place-content-center px-[24%] text-center" aria-live={big ? undefined : 'polite'}>
+/** Środek tarczy: % etatu albo wskazany projekt. */
+const Readout = ({ total, norm, hit }: { total: number; norm: number; hit?: Slice }) => (
+  <div className="pointer-events-none absolute inset-0 grid place-content-center px-[24%] text-center" aria-live="polite">
     {hit ? (
       <>
-        <b className={cn('font-mono leading-none font-semibold tabular-nums', big ? 'text-[clamp(36px,6vw,52px)]' : 'text-[28px]')} style={{ color: hit.color, textShadow: `0 0 14px ${hit.color}` }}>{pct(norm ? hit.h / norm : 0)}</b>
-        <span className={cn('mt-1.5 truncate leading-tight', big ? 'text-base' : 'text-xs')}>{hit.label}</span>
-        <span className={cn('font-mono text-muted-foreground tabular-nums', big ? 'text-sm' : 'text-[11px]')}>{fmt(hit.h)} h</span>
+        <b className="font-mono text-[28px] leading-none font-semibold tabular-nums" style={{ color: hit.color, textShadow: `0 0 14px ${hit.color}` }}>{pct(norm ? hit.h / norm : 0)}</b>
+        <span className="mt-1.5 truncate text-xs leading-tight">{hit.label}</span>
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{fmt(hit.h)} h</span>
       </>
     ) : (
       <>
-        <b className={cn('hud-glow font-mono leading-none font-semibold tracking-tight text-primary tabular-nums', big ? 'text-[clamp(48px,7vw,66px)]' : 'text-[38px]')}>{pct(share)}</b>
+        <b className="hud-glow font-mono text-[38px] leading-none font-semibold tracking-tight text-primary tabular-nums">{pct(norm ? total / norm : 0)}</b>
         <span className="hud-label mt-1.5">etatu</span>
-        <span className={cn('font-mono text-muted-foreground tabular-nums', big ? 'text-sm' : 'text-[11px]')}>{fmt(total)}/{fmt(norm)} h</span>
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{fmt(total)}/{fmt(norm)} h</span>
       </>
     )}
   </div>
@@ -88,7 +88,7 @@ function columns(slices: Slice[], scale: number) {
   }
   return out
 }
-/** Pierścień z kropek, wspólny dla panelu i ekranu rozliczenia. `drawn` zapala kropki po kolei. */
+/** Pierścień z kropek, wspólny dla panelu i ekranu podsumowania. `drawn` zapala kropki po kolei. */
 export function DotRing({ slices, total, norm, active, onActive, drawn = true, animate = false, className, label }: {
   slices: Slice[]; total: number; norm: number; active: number | null; onActive: (i: number | null) => void
   drawn?: boolean; animate?: boolean; className?: string; label?: string
@@ -116,12 +116,12 @@ export function DotRing({ slices, total, norm, active, onActive, drawn = true, a
 }
 
 /** Kropkowany pasek udziału (0–1), zaokrąglony do całych kropek. */
-export function DotBar({ width, color, className, delay = 0 }: { width: number; color?: string; className?: string; delay?: number }) {
+export function DotBar({ width, color, className }: { width: number; color?: string; className?: string }) {
   const dots = (c: string, r: number) => `radial-gradient(circle at center, ${c} ${r}px, transparent ${r + 0.75}px) 0 50% / 12px 8px repeat-x`
   return (
     <span className={cn('block h-2', className)} style={{ background: dots('color-mix(in oklch, var(--primary) 20%, transparent)', 1.1) }}>
       {color && <i className="block h-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
-        style={{ width: width > 0 ? `max(12px, round(${Math.min(1, width) * 100}%, 12px))` : 0, transitionDelay: `${delay}s`, background: dots(color, 2) }} />}
+        style={{ width: width > 0 ? `max(12px, round(${Math.min(1, width) * 100}%, 12px))` : 0, background: dots(color, 2) }} />}
     </span>
   )
 }
