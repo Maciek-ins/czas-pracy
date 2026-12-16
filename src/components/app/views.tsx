@@ -9,6 +9,9 @@ import { Switch, Tag } from './primitives'
 
 type Handlers = { onAdd: (k: string) => void; onEdit: (k: string, id: string) => void; onNote: (k: string) => void }
 
+// Dzisiejszy dzień: to samo zaznaczenie w tabeli i w kalendarzu
+const todayRow = 'bg-linear-to-r from-primary/14 via-primary/5 to-transparent shadow-[inset_3px_0_0_var(--primary),inset_0_1px_0_oklch(0.84_0.14_200/0.35),inset_0_-1px_0_oklch(0.84_0.14_200/0.35)]'
+const todayNum = "text-primary [text-shadow:0_0_10px_var(--primary)] before:mr-0.5 before:text-[9px] before:content-['▶']"
 // Siatka dnia: dzień | wpisy | suma; siatka wpisu: projekt | zadanie | notatka | czas
 const rowGrid = "grid grid-cols-[minmax(150px,200px)_minmax(0,1fr)_104px] max-md:grid-cols-[minmax(0,1fr)_auto]"
 // Przeszłe dni z większą liczbą wpisów są zwinięte do tylu wierszy
@@ -114,9 +117,9 @@ export function TableView({ onAdd, onEdit, onNote }: Handlers) {
           <div data-today={x.k === tk || undefined} data-gap={gap ? "" : undefined} aria-current={x.k === tk ? "date" : undefined}
             className={cn("group/day border-t last:rounded-b-xl", rowGrid, (!x.work || d.v) && "bg-muted/60", x.k < tk && !gap && pastDim,
               gap && "bg-highlight/5 shadow-[inset_3px_0_0_var(--highlight)]",
-              x.k === tk && "bg-linear-to-r from-primary/14 via-primary/5 to-transparent shadow-[inset_3px_0_0_var(--primary),inset_0_1px_0_oklch(0.84_0.14_200/0.35),inset_0_-1px_0_oklch(0.84_0.14_200/0.35)]")}>
+              x.k === tk && todayRow)}>
             <div className="flex flex-wrap content-start items-center gap-x-2 border-r py-2.5 pr-1 pl-3 max-md:border-r-0 max-md:pb-0">
-              <b className={cn("w-6 text-right font-mono font-semibold tabular-nums", x.k === tk && "text-primary [text-shadow:0_0_10px_var(--primary)] before:mr-0.5 before:text-[9px] before:content-['▶']", !x.work && "text-muted-foreground")}>{x.d}</b>
+              <b className={cn("w-6 text-right font-mono font-semibold tabular-nums", x.k === tk && todayNum, !x.work && "text-muted-foreground")}>{x.d}</b>
               <span className="w-5 font-mono text-xs text-muted-foreground uppercase">{WD[x.w]}</span>
               {x.hol && <span className="min-w-0 flex-1 truncate text-xs text-highlight" title={x.hol}>{x.hol}</span>}
               <span className="ml-auto flex">
@@ -193,9 +196,9 @@ export function CalendarView({ onAdd, onEdit }: Handlers) {
           <div key={x.k} data-today={x.k === tk || undefined} data-gap={gap ? '' : undefined} aria-current={x.k === tk ? 'date' : undefined} onClick={e => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('button')) onAdd(x.k) }}
             className={cn('group/cell flex min-h-32 cursor-pointer flex-col gap-0.5 border-r border-b p-1.5 [&:nth-child(7n)]:border-r-0 max-md:min-h-21 max-md:p-1',
               (!x.work || d.v) && 'bg-muted/60', x.k < tk && !gap && pastDim, gap && 'bg-highlight/5 shadow-[inset_0_-3px_0_var(--highlight)]',
-              x.k === tk && 'bg-primary/8 ring-1 ring-primary ring-inset shadow-[inset_0_0_24px_-8px_var(--primary)]')}>
+              x.k === tk && todayRow)}>
             <div className="flex items-center justify-between gap-1">
-              <b className={cn('font-mono font-semibold', x.k === tk && 'bg-primary px-1.5 text-primary-foreground shadow-[0_0_12px_var(--primary)]')}>{x.d}</b>
+              <b className={cn('font-mono font-semibold', x.k === tk && todayNum)}>{x.d}</b>
               <span className={cn('font-mono text-[13px] font-semibold tabular-nums max-md:text-xs', gap && 'text-highlight')} title={gap ? `Brakuje ${fmt(gap)} h` : undefined}>
                 {gap ? `${fmt(tot)}/${fmt(S.norm)} h` : tot ? fmt(tot) + ' h' : ''}</span>
             </div>

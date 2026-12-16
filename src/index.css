@@ -175,13 +175,6 @@
   backdrop-filter: blur(18px) saturate(140%);
 }
 
-/* Wykres „Orbity”: migotanie gwiazd i pulsowanie słońca */
-@keyframes orbit-twinkle { 0%, 100% { opacity: 0.15 } 50% { opacity: 0.8 } }
-@keyframes orbit-pulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
-.orbit-twinkle { animation: orbit-twinkle 3s ease-in-out infinite; }
-.orbit-pulse { animation: orbit-pulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@media (prefers-reduced-motion: reduce) { .orbit-twinkle, .orbit-pulse { animation: none; } }
-
 /* Ekran „Podsumowanie miesiąca”: tablica wyników po rozgrywce. --d = moment wejścia elementu */
 @keyframes end-open { 0% { clip-path: inset(49.8% 50%); } 40% { clip-path: inset(49.8% 0); } 100% { clip-path: inset(0); } }
 @keyframes end-flash { 0% { opacity: 0.22; } 100% { opacity: 0; } }
@@ -251,3 +244,15 @@
 @keyframes hud-spin { to { transform: rotate(360deg); } }
 .hud-spin { animation: hud-spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .hud-spin { animation: none; } }
+
+/* Loader bazy danych: fala światła krąży po walcu z kropek, po wczytaniu zapala się od dołu i ekran znika */
+@keyframes db-wave { 0% { opacity: 1; } 45%, 100% { opacity: 0.16; } }
+@keyframes db-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes db-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.db-dot { opacity: 0.16; animation: db-wave 2.4s linear var(--t, 0s) infinite; }
+.db-in { animation: db-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.db-full .db-dot { animation: none; opacity: 1; transition: opacity 0.2s ease-out var(--l, 0s); }
+.db-idle .db-dot { animation: none; opacity: 0.4; }
+.db-out { animation: db-out 0.5s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.db-out-fast { animation: db-out 0.25s cubic-bezier(0.65, 0, 0.35, 1) both; }
+@media (prefers-reduced-motion: reduce) { .db-dot { animation: none; opacity: 0.6; } .db-in, .db-out, .db-out-fast { animation: none; } }

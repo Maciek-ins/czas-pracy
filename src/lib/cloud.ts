@@ -65,7 +65,8 @@ async function refresh() {
   if (user && S.ready && await flush() && !pending()) await load()
 }
 
-function setUser(id: string, email: string) {
+function setUser(id: string, email: string, name: string) {
+  if (S.name !== name) { S.name = name; emit() }
   if (id === user && S.auth !== 'wait') return
   clearTimeout(timer)
   user = id; dirtyDays.clear(); dirtySettings = false; rev++
@@ -82,7 +83,7 @@ export function startCloud() {
     settings: () => { dirtySettings = true; rev++; plan(400) },
   })
   // Wywołań Supabase nie wolno czekać wewnątrz tego callbacku, stąd setTimeout
-  sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => setUser(session?.user.id ?? '', session?.user.email ?? '')) })
+  sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => setUser(session?.user.id ?? '', session?.user.email ?? '', String(session?.user.user_metadata?.name ?? ''))) })
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (pending()) void flush() } else void refresh() })
   window.addEventListener('online', () => void refresh())
   window.addEventListener('beforeunload', e => { if (user && pending()) { void flush(); e.preventDefault() } })
@@ -98,12 +99,20 @@ const ERRORS: Record<string, string> = {
   over_email_send_rate_limit: 'Wysłano zbyt wiele wiadomości. Spróbuj ponownie później.',
 }
 /** Zwraca komunikat błędu i informację dla użytkownika (puste, gdy zalogowano). */
-export async function signIn(email: string, password: string, create: boolean) {
+export async function signIn(email: string, password: string, create: boolean, name: string) {
   const { data, error } = create
-    ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
+    ? await sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: location.origin + location.pathname } })
     : await sb.auth.signInWithPassword({ email, password })
   if (error) { console.error(error); return { err: ERRORS[error.code ?? ''] ?? 'Nie udało się połączyć z kontem. Spróbuj ponownie.', info: '' } }
   return { err: '', info: data.session ? '' : 'Sprawdź skrzynkę: wysłaliśmy link potwierdzający konto.' }
+}
+
+/** Zapisuje imię na koncie; false, gdy się nie udało. */
+export async function saveName(name: string) {
+  const { error } = await sb.auth.updateUser({ data: { name } })
+  if (error) { console.error(error); return false }
+  S.name = name; emit()
+  return true
 }
 
 export async function signOut() {

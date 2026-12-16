@@ -2,8 +2,9 @@ import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { type ChartConfig } from '@/components/ui/chart'
-import { ChartPieIcon, ChartColumnStackedIcon, Disc3Icon, OrbitIcon } from 'lucide-react'
-import { DaysChart, DonutChart, DotBar, OrbitsChart, RingsChart, type ChartKind, type Slice } from './charts'
+import { ChartPieIcon, ChartColumnStackedIcon, Disc3Icon, Rotate3dIcon } from 'lucide-react'
+import { DaysChart, DonutChart, DotBar, RingsChart, type ChartKind, type Slice } from './charts'
+import { Month3DChart } from './chart-3d'
 import { S, applyImport, balanceToDate, exportData, fromDoc, isEmpty, monthStats, pcol, pname, type Day, type Draft, type ImportData } from '@/lib/store'
 import { MONTHS, PAL, migrateColor, fmt, parseH, pct, plural, todayKey } from '@/lib/time'
 import { cn } from '@/lib/utils'
@@ -18,7 +19,7 @@ export function ChartPanel({ draft, newName }: { draft: Draft | null; newName: s
   const name = (p: string) => pname(p, newName)
 
   const [kind, setKind] = useState<ChartKind>(() => {
-    try { const v = localStorage.getItem('czasPracy.chart'); if (v && CHARTS.some(c => c.id === v)) return v as ChartKind } catch { /* brak storage */ }
+    try { let v = localStorage.getItem('czasPracy.chart'); if (v === 'orbits') v = '3d'; if (v && CHARTS.some(c => c.id === v)) return v as ChartKind } catch { /* brak storage */ }
     return 'donut'
   })
   const pick = (k: ChartKind) => { setKind(k); try { localStorage.setItem('czasPracy.chart', k) } catch { /* brak storage */ } }
@@ -104,10 +105,10 @@ const CHARTS: { id: ChartKind; label: string; Icon: typeof ChartPieIcon }[] = [
   { id: 'donut', label: 'Pierścień', Icon: ChartPieIcon },
   { id: 'rings', label: 'Pierścienie projektów', Icon: Disc3Icon },
   { id: 'days', label: 'Dzień po dniu', Icon: ChartColumnStackedIcon },
-  { id: 'orbits', label: 'Orbity (eksperymentalny)', Icon: OrbitIcon },
+  { id: '3d', label: 'Miesiąc w 3D', Icon: Rotate3dIcon },
 ]
 
-const CHART_VIEW = { donut: DonutChart, rings: RingsChart, days: DaysChart, orbits: OrbitsChart }
+const CHART_VIEW = { donut: DonutChart, rings: RingsChart, days: DaysChart, '3d': Month3DChart }
 
 const Kf = ({ value, label, warn, onClick }: { value: string; label: string; warn?: boolean; onClick?: () => void }) => {
   const El = onClick ? 'button' : 'div'

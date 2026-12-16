@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { LogOutIcon } from 'lucide-react'
+import { CheckIcon, LogOutIcon, PencilIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { S, applyImport, emit, isEmpty, start, useStore } from '@/lib/store'
 import { plural } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { DbLoader } from './db-loader'
 import { ErrorText, Field, Modal, ModalFooter, toast } from './primitives'
 
 /** Uruchamia wczytywanie danych; przy włączonej bazie wpuszcza do aplikacji dopiero po zalogowaniu. */
@@ -13,19 +14,34 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => { void start() }, [])
   if (S.auth === 'wait') return S.status.warn ? <p role="alert" className="p-6 text-highlight">{S.status.text}</p> : null
   if (S.auth === 'out') return <LoginScreen />
-  return <>{children}<LocalDataDialog /></>
+  if (S.auth === 'off') return children
+  return <Session>{children}</Session>
+}
+
+const leave = async () => (await import('@/lib/cloud')).signOut()
+
+/** Aplikacja po zalogowaniu; do wczytania danych przykrywa ją ekran bazy. */
+function Session({ children }: { children: ReactNode }) {
+  const [loading, setLoading] = useState(true)
+  return (
+    <>
+      <div inert={loading}>{children}</div>
+      {loading ? <DbLoader onSignOut={leave} onDone={() => setLoading(false)} /> : <LocalDataDialog />}
+    </>
+  )
 }
 
 function LoginScreen() {
-  const [create, setCreate] = useState(false), [email, setEmail] = useState(''), [pass, setPass] = useState('')
+  const [create, setCreate] = useState(false), [name, setName] = useState(''), [email, setEmail] = useState(''), [pass, setPass] = useState('')
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState({ err: '', info: '' })
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (busy) return
+    if (create && !name.trim()) { setMsg({ err: 'Podaj imię.', info: '' }); return }
     if (!email.trim() || !pass) { setMsg({ err: 'Podaj e-mail i hasło.', info: '' }); return }
     setBusy(true); setMsg({ err: '', info: '' })
-    try { setMsg(await (await import('@/lib/cloud')).signIn(email.trim(), pass, create)) }
+    try { setMsg(await (await import('@/lib/cloud')).signIn(email.trim(), pass, create, name.trim())) }
     catch (err) { console.error(err); setMsg({ err: 'Nie udało się połączyć z kontem. Spróbuj ponownie.', info: '' }) }
     setBusy(false)
   }
@@ -37,6 +53,11 @@ function LoginScreen() {
           <h1 className="hud-glow font-mono text-xl font-semibold tracking-[0.18em] text-primary uppercase">Czas pracy</h1>
           <p className="m-0 mt-1 text-sm text-muted-foreground">{create ? 'Załóż konto, aby zapisywać dane w bazie.' : 'Zaloguj się, aby zobaczyć swoje dane.'}</p>
         </div>
+        {create && (
+          <Field label="Imię" htmlFor="authName">
+            <Input id="authName" autoComplete="given-name" maxLength={60} autoFocus className="h-9" value={name} onChange={e => setName(e.target.value)} />
+          </Field>
+        )}
         <Field label="E-mail" htmlFor="authEmail">
           <Input id="authEmail" type="email" autoComplete="email" autoFocus className="h-9" value={email} onChange={e => setEmail(e.target.value)} />
         </Field>
@@ -73,19 +94,59 @@ function LocalDataDialog() {
   )
 }
 
-/** Inicjały z adresu: „jan.kowalski@…” → JK, „jan@…” → JA. */
-function initials(email: string) {
-  const name = email.split('@')[0].split('+')[0], parts = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+/** Inicjały: „Jan Kowalski” albo „jan.kowalski@…” → JK; gdy jest tylko jedno słowo, jego dwie pierwsze litery. */
+function initials(name: string, email: string) {
+  const words = (s: string) => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const n = words(name), e = words(email.split('@')[0].split('+')[0])
+  const parts = n.length > 1 || (n.length && e.length < 2) ? n : e
   return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2)).toUpperCase()
 }
 
-const Avatar = ({ email, className }: { email: string; className?: string }) => (
+const Avatar = ({ className }: { className?: string }) => (
   <span aria-hidden="true" className={cn('grid size-8 flex-none place-items-center rounded-full bg-primary/15 font-mono text-xs font-semibold tracking-normal text-primary ring-1 ring-primary/60', className)}>
-    {initials(email)}
+    {initials(S.name, S.email)}
   </span>
 )
 
-/** Zalogowane konto: avatar z inicjałami, a po kliknięciu pełny adres i wylogowanie. */
+/** Imię i adres w menu konta; ołówek do zmiany imienia pokazuje się po najechaniu (na dotyku zawsze). */
+function Identity() {
+  const [edit, setEdit] = useState<string | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const name = (edit ?? '').trim()
+    if (busy) return
+    if (!name) { setErr('Podaj imię.'); return }
+    setBusy(true); setErr('')
+    const ok = await import('@/lib/cloud').then(c => c.saveName(name)).catch(() => false)
+    setBusy(false)
+    if (ok) setEdit(null); else setErr('Nie udało się zapisać imienia. Spróbuj ponownie.')
+  }
+  const label = S.name ? 'Zmień imię' : 'Dodaj imię'
+  return (
+    <div className="group/id flex items-center gap-3">
+      <Avatar className="size-10 text-sm" />
+      <div className="min-w-0 flex-1">
+        {edit === null ? (
+          <div className="flex items-center gap-1">
+            <p className={cn('m-0 min-w-0 wrap-anywhere', S.name ? 'font-medium' : 'text-muted-foreground')}>{S.name || 'Brak imienia'}</p>
+            <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={() => { setErr(''); setEdit(S.name) }}
+              className="flex-none text-muted-foreground opacity-0 transition-opacity group-hover/id:opacity-100 hover:text-primary focus-visible:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"><PencilIcon /></Button>
+          </div>
+        ) : (
+          <form noValidate onSubmit={submit} className="mb-1.5 flex gap-1.5">
+            <Input aria-label="Imię" autoComplete="given-name" maxLength={60} autoFocus className="h-8" value={edit} onChange={e => setEdit(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEdit(null); setErr('') } }} />
+            <Button type="submit" size="icon" aria-label="Zapisz imię" title="Zapisz imię" disabled={busy}><CheckIcon /></Button>
+          </form>
+        )}
+        <ErrorText>{err}</ErrorText>
+        <p className="m-0 text-xs break-all text-muted-foreground">{S.email}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Zalogowane konto: avatar i imię, a po kliknięciu pełny adres, zmiana imienia i wylogowanie. */
 export function AccountMenu() {
   const id = useId()
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null)
@@ -98,20 +159,15 @@ export function AccountMenu() {
   }
   return (
     <>
-      <button ref={btn} type="button" popoverTarget={id} aria-label={`Konto: ${S.email}`} title={S.email}
-        className="cursor-pointer rounded-full outline-none hover:shadow-[0_0_14px_-2px_var(--glow)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-        <Avatar email={S.email} />
+      <button ref={btn} type="button" popoverTarget={id} aria-label={`Konto: ${S.name || S.email}`} title={S.email}
+        className="flex cursor-pointer items-center gap-2 rounded-full outline-none hover:shadow-[0_0_14px_-2px_var(--glow)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+        <Avatar />
+        {S.name && <span className="max-w-32 truncate pr-2 font-sans text-sm tracking-normal text-foreground normal-case max-xl:hidden">{S.name}</span>}
       </button>
       <div ref={pop} id={id} popover="auto" onBeforeToggle={place}
         className="fixed inset-auto m-0 w-max max-w-[min(320px,calc(100vw-16px))] hud-corners bg-popover p-4 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-[0_0_40px_-12px_var(--glow)] ring-1 ring-border backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <Avatar email={S.email} className="size-10 text-sm" />
-          <div className="min-w-0">
-            <p className="m-0 text-xs text-muted-foreground">Zalogowane konto</p>
-            <p className="m-0 font-medium break-all">{S.email}</p>
-          </div>
-        </div>
-        <Button variant="outline" size="lg" className="mt-3 w-full" onClick={async () => { pop.current?.hidePopover(); await (await import('@/lib/cloud')).signOut() }}>
+        <Identity />
+        <Button variant="outline" size="lg" className="mt-3 w-full" onClick={async () => { pop.current?.hidePopover(); await leave() }}>
           <LogOutIcon data-icon="inline-start" />Wyloguj
         </Button>
       </div>

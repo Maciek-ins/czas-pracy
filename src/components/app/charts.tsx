@@ -1,15 +1,15 @@
-import { useId, useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, PolarAngleAxis, RadialBar, RadialBarChart, ReferenceLine, XAxis, YAxis } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
 import { S, VAC, day, type Draft } from '@/lib/store'
-import { fmt, monthDays, pct, todayKey } from '@/lib/time'
+import { fmt, monthDays, pct, todayKey, type MonthDay } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 /** Jeden projekt na wykresie: klucz serii (bezpieczny dla CSS), godziny, kolor i nazwa. */
 export type Slice = { key: string; p: string; h: number; color: string; label: string }
-type ChartProps = { slices: Slice[]; config: ChartConfig; total: number; norm: number; draft: Draft | null }
+export type ChartProps = { slices: Slice[]; config: ChartConfig; total: number; norm: number; draft: Draft | null }
 
-export type ChartKind = 'donut' | 'rings' | 'days' | 'orbits'
+export type ChartKind = 'donut' | 'rings' | 'days' | '3d'
 
 const MONO = { fontSize: 11, fontFamily: 'var(--font-mono)' }
 
@@ -190,16 +190,22 @@ const DotColumn = ({ x = 0, y = 0, width = 0, height = 0, hours, color }: { x?: 
   const n = Math.max(1, Math.round(hours * 2)), step = height / n, r = Math.min(1.9, width / 2, step * 0.25)
   return <g>{Array.from({ length: n }, (_, i) => <circle key={i} cx={x + width / 2} cy={y + step * (i + 0.5)} r={r} fill={color} />)}</g>
 }
+/** Godziny dnia według projektów (z urlopem i podglądem niezapisanego wpisu). */
+export function dayHours(x: MonthDay, draft: Draft | null) {
+  const by: Record<string, number> = {}
+  let ws = day(x.k).w
+  if (draft) { ws = ws.filter(e => e.id !== draft.id); if (draft.k === x.k && draft.p) ws = ws.concat(draft) }
+  for (const e of ws) if (e.h) by[e.p] = (by[e.p] || 0) + e.h
+  if (x.work && day(x.k).v) by[VAC] = (by[VAC] || 0) + S.norm
+  return by
+}
 export function DaysChart({ slices, config, draft }: ChartProps) {
   const keyOf = new Map(slices.map(s => [s.p, s.key]))
   const tk = todayKey()
   const days = monthDays(S.y, S.m).filter(x => x.work || day(x.k).w.length)
   const data = days.map(x => {
     const row: Record<string, number | string> = { d: x.d }
-    let ws = day(x.k).w
-    if (draft) { ws = ws.filter(e => e.id !== draft.id); if (draft.k === x.k && draft.p) ws = ws.concat(draft) }
-    for (const e of ws) { const k = keyOf.get(e.p); if (k && e.h) row[k] = (+(row[k] || 0)) + e.h }
-    if (x.work && day(x.k).v) { const k = keyOf.get(VAC); if (k) row[k] = (+(row[k] || 0)) + S.norm }
+    for (const [p, h] of Object.entries(dayHours(x, draft))) { const k = keyOf.get(p); if (k) row[k] = h }
     return row
   })
   const today = days.find(x => x.k === tk)?.d
@@ -226,107 +232,5 @@ export function DaysChart({ slices, config, draft }: ChartProps) {
         ))}
       </BarChart>
     </ChartContainer>
-  )
-}
-
-// --- 4. Orbity: układ planetarny w perspektywie ---
-// Słońce = % etatu; planeta = projekt (wielkość ~ godziny); świecący łuk na orbicie = udział w etacie.
-// Okres obiegu rośnie z promieniem jak w prawie Keplera (T ~ r^1.5).
-const MAX_PLANETS = 7
-const reduceMQ = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
-const useReducedMotion = () => useSyncExternalStore(
-  cb => { reduceMQ?.addEventListener('change', cb); return () => reduceMQ?.removeEventListener('change', cb) },
-  () => !!reduceMQ?.matches)
-const TILT = 0.42
-// Gwiazdy tła: stały, deterministyczny układ liczony raz (pole 320×190)
-const STARS = (() => {
-  let seed = 7
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  return Array.from({ length: 46 }, () => ({ x: rnd() * 320, y: rnd() * 190, r: rnd() * 0.9 + 0.2, d: 2 + rnd() * 4, o: rnd() * 3 }))
-})()
-export function OrbitsChart({ slices, total, norm }: ChartProps) {
-  const uid = useId().replace(/:/g, '')
-  const calm = useReducedMotion()
-  const planets = slices.slice(0, MAX_PLANETS)
-  const maxH = Math.max(...planets.map(s => s.h), 1)
-  const R0 = 62, R1 = 142, W = 320, H = 190, cx = W / 2, cy = H / 2 + 4
-  const radius = (i: number) => planets.length < 2 ? (R0 + R1) / 2 : R0 + ((R1 - R0) * i) / (planets.length - 1)
-  const pctTxt = pct(norm ? total / norm : 0)
-
-  return (
-    <figure className="m-0 -mx-2" aria-label={`Orbity projektów: ${pctTxt} etatu`}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full overflow-visible" role="img">
-        <defs>
-          <radialGradient id={`sun-${uid}`} cx="40%" cy="35%" r="70%">
-            <stop offset="0%" stopColor="white" stopOpacity="0.95" />
-            <stop offset="35%" stopColor="var(--primary)" />
-            <stop offset="100%" stopColor="var(--primary-2)" />
-          </radialGradient>
-          <radialGradient id={`halo-${uid}`}>
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.55" />
-            <stop offset="60%" stopColor="var(--primary-2)" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="var(--primary-2)" stopOpacity="0" />
-          </radialGradient>
-          <filter id={`glow-${uid}`} x="-100%" y="-100%" width="300%" height="300%">
-            <feGaussianBlur stdDeviation="3" result="b" />
-            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-
-        {/* Krzyż celownika przez całe pole */}
-        <g stroke="var(--primary)" strokeOpacity="0.14" strokeDasharray="2 4">
-          <line x1="0" y1={cy} x2={W} y2={cy} /><line x1={cx} y1="0" x2={cx} y2={H} />
-        </g>
-        {STARS.map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r={s.r * 0.8} fill="var(--primary)" opacity="0.5" className="orbit-twinkle"
-            style={{ animationDuration: `${s.d}s`, animationDelay: `-${s.o}s` }} />
-        ))}
-
-        <g transform={`translate(${cx} ${cy})`}>
-          {/* Tylne połówki orbit (za słońcem) */}
-          {planets.map((s, i) => {
-            const r = radius(i)
-            return <path key={`b${s.key}`} d={`M ${-r} 0 A ${r} ${r * TILT} 0 0 1 ${r} 0`} fill="none" stroke="var(--primary)" strokeOpacity="0.14" strokeDasharray="1 3" />
-          })}
-
-          <circle r="48" fill={`url(#halo-${uid})`} />
-          {/* Rdzeń: reaktor z celownikiem */}
-          <circle r="25" fill="var(--background)" fillOpacity="0.7" stroke="var(--primary)" strokeWidth="1.5" filter={`url(#glow-${uid})`} className="orbit-pulse" />
-          <circle r="30" fill="none" stroke="var(--primary)" strokeOpacity="0.5" strokeDasharray="6 40" className="hud-spin" />
-          {[0, 90, 180, 270].map(d => <line key={d} x1="0" y1="-25" x2="0" y2="-20" stroke="var(--primary)" transform={`rotate(${d})`} />)}
-          <text textAnchor="middle" y="4" className="fill-primary font-mono text-[11px] font-semibold tabular-nums">{pctTxt}</text>
-
-          {planets.map((s, i) => {
-            const r = radius(i), ry = r * TILT
-            const ellipse = `M ${r} 0 A ${r} ${ry} 0 1 1 ${-r} 0 A ${r} ${ry} 0 1 1 ${r} 0`
-            // Obwód elipsy (Ramanujan) do długości łuku udziału w etacie
-            const C = Math.PI * (3 * (r + ry) - Math.sqrt((3 * r + ry) * (r + 3 * ry)))
-            const share = norm ? Math.min(s.h / norm, 1) : 0
-            // Łuk z kropek co 10 jednostek: zerowe kreski z okrągłymi końcami, na końcu przerwa do pełnego obwodu
-            const dots = Math.max(1, Math.round((share * C) / 10))
-            const size = 3.5 + Math.sqrt(s.h / maxH) * 8
-            const period = 5 + Math.pow(r / R0, 1.5) * 6
-            return (
-              <g key={s.key}>
-                {/* Przednia połówka orbity */}
-                <path d={`M ${r} 0 A ${r} ${ry} 0 0 1 ${-r} 0`} fill="none" stroke="var(--primary)" strokeOpacity="0.3" strokeDasharray="2 3" />
-                {/* Łuk = udział projektu w etacie */}
-                <path d={ellipse} fill="none" stroke={s.color} strokeWidth="3.2" strokeLinecap="round"
-                  strokeDasharray={`${'0 10 '.repeat(dots - 1)}0 ${C}`} filter={`url(#glow-${uid})`} />
-                <g filter={`url(#glow-${uid})`} transform={calm ? `translate(${(r * Math.cos(i * 1.7)).toFixed(1)} ${(ry * Math.sin(i * 1.7)).toFixed(1)})` : undefined}>
-                  <circle r={size * 0.35} fill={s.color} />
-                  <circle r={size} fill="var(--background)" fillOpacity="0.35" stroke={s.color} strokeWidth="2" strokeLinecap="round" pathLength={Math.max(5, Math.round(size)) * 10} strokeDasharray="0 10">
-                    <title>{`${s.label}: ${fmt(s.h)} h · ${pct(share)} etatu`}</title>
-                  </circle>
-                  {!calm && <animateMotion dur={`${period.toFixed(1)}s`} repeatCount="indefinite" path={ellipse}
-                    begin={`-${((i * 1.7) % period).toFixed(1)}s`} />}
-                </g>
-              </g>
-            )
-          })}
-        </g>
-      </svg>
-      {!planets.length && <figcaption className="text-center text-[13px] text-muted-foreground">Układ jest pusty. Dodaj wpisy, aby pojawiły się planety.</figcaption>}
-    </figure>
   )
 }

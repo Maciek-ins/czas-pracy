@@ -26,6 +26,7 @@ export const S = {
   // Logowanie (tylko z bazą Supabase); 'off': bez kont
   auth: (CLOUD ? 'wait' : 'off') as 'off' | 'wait' | 'out' | 'in',
   email: '',
+  name: '', // imię z konta
   localOffer: null as ImportData | null, // dane z przeglądarki do przeniesienia na puste konto
   status: { text: 'Wczytywanie danych…', warn: false },
 }
