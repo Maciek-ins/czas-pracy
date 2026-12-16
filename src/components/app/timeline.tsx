@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import { Card } from '@/components/ui/card'
-import { S, VAC, day, dayGap, dayTotal, match, pcol, pname } from '@/lib/store'
+import { S, VAC, day, dayGap, dayOver, dayTotal, match, pcol, pname } from '@/lib/store'
 import { MGEN, WD, fmt, isoWeek, monthDays, todayKey, type MonthDay } from '@/lib/time'
 import { cn } from '@/lib/utils'
-import { Tag } from './primitives'
+import { Deviation, Hrs, Tag } from './primitives'
 
 type Handlers = { onAdd: (k: string) => void; onEdit: (k: string, id: string) => void }
 type Row = { p: string; total: number; hours: number[]; ids: (string | undefined)[]; runs: { start: number; end: number }[] }
@@ -86,7 +86,7 @@ export function TimelineView({ onAdd, onEdit }: Handlers) {
               <div key={r.p} className="grid min-h-12 border-b border-border/50" style={cols}>
                 <div style={{ gridColumn: 1, gridRow: 1 }} className="sticky left-0 z-[2] flex min-w-0 flex-col justify-center gap-0.5 bg-background px-3 py-1.5">
                   <Tag color={c} className="text-[13px]">{pname(r.p)}</Tag>
-                  <span className="pl-1 font-mono text-[11px] text-muted-foreground tabular-nums">{fmt(r.total)} h</span>
+                  <span className="pl-1 font-mono text-[11px] text-muted-foreground tabular-nums"><Hrs v={r.total} /></span>
                 </div>
                 {background(!vac)}
                 {r.runs.map(run => {
@@ -123,18 +123,19 @@ export function TimelineView({ onAdd, onEdit }: Handlers) {
             </div>
           )}
 
-          {/* Suma dnia z oznaczeniem braków */}
+          {/* Suma dnia z oznaczeniem braków i godzin ponad wymiar */}
           {rows.length > 0 && (
             <div className="grid bg-secondary/40" style={cols}>
               <div className="sticky left-0 z-[2] flex items-center bg-background px-3 py-2 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">Suma dnia</div>
               {days.map(x => {
-                const tot = dayTotal(x.k), gap = dayGap(x, tk)
+                const tot = dayTotal(x.k), gap = dayGap(x, tk), over = dayOver(x)
                 return (
-                  <div key={x.k} title={gap ? `Brakuje ${fmt(gap)} h` : undefined}
+                  <div key={x.k} title={gap ? `Brakuje ${fmt(gap)} h` : over ? `${fmt(over)} h ponad wymiar dnia` : undefined}
                     className={cn('grid place-items-center border-l border-border/30 py-2 font-mono text-[11px] tabular-nums', x.w === 1 && 'border-border',
                       x.k === tk && 'border-x border-primary/40 bg-primary/8',
                       gap ? 'bg-highlight/10 font-semibold text-highlight shadow-[inset_0_-2px_0_var(--highlight)]' : tot >= S.norm ? 'text-success' : 'text-muted-foreground')}>
                     {tot ? fmt(tot) : x.work && day(x.k).v ? 'U' : x.work && x.k < tk ? '0' : ''}
+                    <Deviation gap={gap} over={over} bare className="text-[10px] tracking-tighter leading-tight" />
                   </div>
                 )
               })}

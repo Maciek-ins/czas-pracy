@@ -11,6 +11,7 @@
     --color-highlight: var(--highlight);
     --color-primary-2: var(--primary-2);
     --color-success: var(--success);
+    --color-over: var(--over);
                                     --color-chart-5: var(--chart-5);
     --color-chart-4: var(--chart-4);
     --color-chart-3: var(--chart-3);
@@ -64,6 +65,7 @@
     --destructive: #990f3d;
     --highlight: #990f3d;
     --success: #0d7680;
+    --over: oklch(0.55 0.15 150);
     --border: oklch(0.91 0.009 204);
     --input: oklch(0.87 0.012 204);
     --ring: #0d7680;
@@ -95,6 +97,7 @@
     --destructive: oklch(0.68 0.2 25);
     --highlight: oklch(0.82 0.16 75);
     --success: oklch(0.84 0.14 200);
+    --over: oklch(0.84 0.19 148); /* godziny ponad wymiar */
     --border: oklch(0.8 0.12 200 / 0.16);
     --input: oklch(0.8 0.12 200 / 0.24);
     --ring: oklch(0.84 0.14 200);

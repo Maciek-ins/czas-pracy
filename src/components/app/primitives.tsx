@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react'
-import { PAL } from '@/lib/time'
+import { PAL, fmt } from '@/lib/time'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { colorName, swatch } from './styles'
@@ -68,6 +68,23 @@ export function Modal({ open, onClose, title, titleId, children, onSubmit }: {
         {children}
       </form>
     </dialog>
+  )
+}
+
+/** Godziny z jednostką tuż przy liczbie. */
+export const Hrs = ({ v }: { v: number | string }) => (
+  <span className="whitespace-nowrap normal-case">{typeof v === 'number' ? fmt(v) : v}<span className="ml-[0.12em]">h</span></span>
+)
+
+/** Odchylenie od wymiaru w godzinach, w nawiasie: braki z minusem (bursztynowe), nadgodziny z plusem (zielone). bare: bez „h” (ciasne pola). */
+export function Deviation({ gap = 0, over = 0, bare, className }: { gap?: number; over?: number; bare?: boolean; className?: string }) {
+  const h = gap || over
+  if (!h) return null
+  return (
+    <small title={gap ? `Brakuje ${fmt(gap)} h` : `${fmt(over)} h ponad wymiar`}
+      className={cn('text-xs font-semibold whitespace-nowrap tabular-nums', gap ? 'text-highlight' : 'text-over', className)}>
+      ({gap ? '−' : '+'}{bare ? fmt(h) : <Hrs v={h} />})
+    </small>
   )
 }
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { type ChartConfig } from '@/components/ui/chart'
@@ -8,7 +8,7 @@ import { Month3DChart } from './chart-3d'
 import { S, applyImport, balanceToDate, exportData, fromDoc, isEmpty, monthStats, pcol, pname, type Day, type Draft, type ImportData } from '@/lib/store'
 import { MONTHS, PAL, migrateColor, fmt, parseH, pct, plural, todayKey } from '@/lib/time'
 import { cn } from '@/lib/utils'
-import { ErrorText, Modal, ModalFooter, Tag, toast } from './primitives'
+import { ErrorText, Hrs, Modal, ModalFooter, Tag, toast } from './primitives'
 import { segBtn } from './styles'
 import { CopyReport, SettlementButton } from './settlement'
 
@@ -37,15 +37,15 @@ export function ChartPanel({ draft, newName }: { draft: Draft | null; newName: s
   }
   const kpis = (
     <>
-      <Kf value={`${fmt(st.total)} h`} label={`z ${fmt(st.norm)} h normy`} />
+      <Kf value={<Hrs v={st.total} />} label={<>z <Hrs v={st.norm} /> normy</>} />
       {bal.past && bal.expected > 0 ? (
-        <Kf value={`${behind ? '−' : '+'}${fmt(Math.abs(bal.balance))} h`} warn={behind}
+        <Kf value={<Hrs v={`${behind ? '−' : '+'}${fmt(Math.abs(bal.balance))}`} />} warn={behind}
           label={bal.gaps.length ? `bilans do wczoraj · ${plural(bal.gaps.length, 'dzień', 'dni', 'dni')} z brakami` : 'bilans do wczoraj'}
           onClick={bal.gaps.length ? toGap : undefined} />
       ) : (
-        <Kf value={String(st.nd)} label={`dni roboczych × ${fmt(S.norm)} h`} />
+        <Kf value={String(st.nd)} label={<>dni roboczych × <Hrs v={S.norm} /></>} />
       )}
-      <Kf value={`${rest < 0 ? '+' + fmt(-rest) : fmt(rest)} h`} label={rest < 0 ? 'ponad normę miesiąca' : 'do normy miesiąca'} />
+      <Kf value={<Hrs v={rest < 0 ? '+' + fmt(-rest) : rest} />} label={rest < 0 ? 'ponad normę miesiąca' : 'do normy miesiąca'} />
     </>
   )
 
@@ -78,7 +78,7 @@ export function ChartPanel({ draft, newName }: { draft: Draft | null; newName: s
                 </div>
                 <DotBar className="mt-1.5 mb-0.5" width={r.h / scale} color={pcol(r.p)} />
                 <small className="text-[13px] text-muted-foreground">
-                  {fmt(r.h)} h · {sh.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} etatu
+                  <Hrs v={r.h} /> · {sh.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} etatu
                 </small>
               </div>
             )
@@ -87,7 +87,7 @@ export function ChartPanel({ draft, newName }: { draft: Draft | null; newName: s
             <div className="break-inside-avoid border-t py-2">
               <div className="flex justify-between gap-2 text-[15px] text-muted-foreground"><span>Nieprzypisane</span><b>{pct(rest / st.norm)}</b></div>
               <DotBar className="mt-1.5 mb-0.5" width={0} />
-              <small className="text-[13px] text-muted-foreground">{fmt(rest)} h</small>
+              <small className="text-[13px] text-muted-foreground"><Hrs v={rest} /></small>
             </div>
           )}
           {!st.rows.length && <p className="text-[13px] text-muted-foreground">Wykres wypełni się, gdy dodasz pierwsze wpisy z czasem pracy.</p>}
@@ -110,7 +110,7 @@ const CHARTS: { id: ChartKind; label: string; Icon: typeof ChartPieIcon }[] = [
 
 const CHART_VIEW = { donut: DonutChart, rings: RingsChart, days: DaysChart, '3d': Month3DChart }
 
-const Kf = ({ value, label, warn, onClick }: { value: string; label: string; warn?: boolean; onClick?: () => void }) => {
+const Kf = ({ value, label, warn, onClick }: { value: ReactNode; label: ReactNode; warn?: boolean; onClick?: () => void }) => {
   const El = onClick ? 'button' : 'div'
   return (
   <El {...(onClick ? { type: 'button' as const, onClick, title: 'Pokaż pierwszy dzień z brakami' } : {})}

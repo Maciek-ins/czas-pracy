@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { S, active, addProject, day, dayTotal, setVacation, workDaysBetween, draftColor, emit, mut, nextColor, pname, proj, saveDay, saveSettings, type Draft } from '@/lib/store'
 import { MGEN, fmt, monthDays, parseH, plural, todayKey, uid } from '@/lib/time'
 import { cn } from '@/lib/utils'
-import { ColorPicker, ErrorText, Field, Modal, ModalFooter, NativeSelect, Textarea, toast } from './primitives'
+import { ColorPicker, ErrorText, Field, Hrs, Modal, ModalFooter, NativeSelect, Textarea, toast } from './primitives'
 
 // --- Wpis ---
 export type EntryTarget = { k: string; id?: string } | null
@@ -36,8 +36,8 @@ export function EntryDialog({ target, onClose, onDraft }: {
   const set = (patch: Partial<typeof f>) => setF(v => ({ ...v, ...patch }))
 
   const used = dayTotal(f.k) - (editing && editing.k === f.k ? +(existing?.h || 0) : 0), rest = S.norm - used
-  const chips = [...new Set([0.5, 1, 2, 4, S.norm])].map(v => ({ v, label: `${fmt(v)} h` }))
-  if (rest > 0 && rest !== S.norm) chips.push({ v: rest, label: `reszta dnia: ${fmt(rest)} h` })
+  const chips = [...new Set([0.5, 1, 2, 4, S.norm])].map(v => ({ v, label: '' }))
+  if (rest > 0 && rest !== S.norm) chips.push({ v: rest, label: 'reszta dnia: ' })
 
   const opts = active().map(p => ({ id: p.id, name: p.name }))
   if (f.p && f.p !== '__new' && !opts.some(o => o.id === f.p)) opts.unshift({ id: f.p, name: pname(f.p) })
@@ -79,7 +79,7 @@ export function EntryDialog({ target, onClose, onDraft }: {
         </Field>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {chips.map(c => <Button key={c.label} type="button" variant="outline" onClick={() => set({ h: fmt(c.v) })}>{c.label}</Button>)}
+        {chips.map(c => <Button key={c.label + c.v} type="button" variant="outline" onClick={() => set({ h: fmt(c.v) })}>{c.label}<Hrs v={c.v} /></Button>)}
       </div>
       <Field label="Projekt" htmlFor="fP">
         <NativeSelect ref={pRef} id="fP" value={f.p} onChange={e => { set({ p: e.target.value }); if (e.target.value === '__new') requestAnimationFrame(() => newRef.current?.focus()) }}>
@@ -160,7 +160,7 @@ export function ProjectsDialog({ open, onClose }: { open: boolean; onClose: () =
         <Button type="button" size="lg" onClick={add}>Dodaj</Button>
       </div>
       <Field label="Wymiar dnia pracy (h)" htmlFor="norm"
-        hint="8 h to pełny etat, 4 h pół etatu. Norma miesiąca to dni robocze bez świąt w Polsce; święto w sobotę obniża ją o jeden dzień.">
+        hint={<><Hrs v={8} /> to pełny etat, <Hrs v={4} /> pół etatu. Norma miesiąca to dni robocze bez świąt w Polsce; święto w sobotę obniża ją o jeden dzień.</>}>
         <Input id="norm" inputMode="decimal" className="h-9 max-w-30" value={norm}
           onChange={e => { setNorm(e.target.value); const v = parseH(e.target.value); if (v > 0) change(() => { S.norm = v }) }} />
       </Field>
@@ -214,7 +214,7 @@ export function VacationDialog({ open, onClose }: { open: boolean; onClose: () =
           : keys.length ? (
             <>
               <b className="font-mono font-semibold">{plural(keys.length, 'dzień roboczy', 'dni robocze', 'dni roboczych')}</b>
-              <span className="text-muted-foreground"> · {dateLabel(keys[0])}{keys.length > 1 && ` – ${dateLabel(keys[keys.length - 1])}`} · {fmt(keys.length * S.norm)} h normy. Weekendy i święta są pomijane.</span>
+              <span className="text-muted-foreground"> · {dateLabel(keys[0])}{keys.length > 1 && ` – ${dateLabel(keys[keys.length - 1])}`} · <Hrs v={keys.length * S.norm} /> normy. Weekendy i święta są pomijane.</span>
               {already > 0 && <span className="block text-muted-foreground">Urlop jest już zaznaczony na {plural(already, 'dzień', 'dni', 'dni')}.</span>}
               {withWork > 0 && <span className="block text-highlight">{plural(withWork, 'dzień ma', 'dni mają', 'dni ma')} już wpisy z czasem pracy. Wpisy zostaną bez zmian.</span>}
             </>

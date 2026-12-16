@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { S, VAC, dayGap } from '@/lib/store'
-import { MGEN, WD, fmt, monthDays, todayKey } from '@/lib/time'
+import { S, VAC, dayGap, dayOver } from '@/lib/store'
+import { MGEN, WD, monthDays, todayKey } from '@/lib/time'
 import { dayHours, type ChartProps } from './charts'
+import { Deviation, Hrs } from './primitives'
 
 /** Miesiąc w 3D: siatka tygodni i dni, słupek = dzień jako obrys bryły podzielonej na projekty; przerywany obrys = brak do normy. */
 const H = 236, PITCH = 0.7, YAW = -0.45, SWAY = 0.35 // wysokość, kąty startowe, wychylenie samoczynnego ruchu
 const HALF = 0.3, TALL = 2 // pół boku słupka i wysokość najwyższego słupka w komórkach siatki
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
 
-type Col = { k: string; gx: number; gz: number; gap: boolean; parts: { p: string; h: number; color: string; label: string }[]; total: number }
+type Col = { k: string; gx: number; gz: number; gap: number; over: number; parts: { p: string; h: number; color: string; label: string }[]; total: number }
 
 export function Month3DChart({ slices, draft }: ChartProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -24,7 +25,7 @@ export function Month3DChart({ slices, draft }: ChartProps) {
   const shown = cells.filter(c => c.wd < width), first = shown[0].row, weeks = shown[shown.length - 1].row - first + 1
   const cols: Col[] = shown.map(({ x, wd, row, by }) => {
     const parts = slices.filter(s => by[s.p]).map(s => ({ p: s.p, h: by[s.p], color: s.color, label: s.label }))
-    return { k: x.k, gx: wd - (width - 1) / 2, gz: (weeks - 1) / 2 - (row - first), gap: dayGap(x, tk) > 0, parts, total: parts.reduce((n, p) => n + p.h, 0) }
+    return { k: x.k, gx: wd - (width - 1) / 2, gz: (weeks - 1) / 2 - (row - first), gap: draft ? 0 : dayGap(x, tk), over: draft ? 0 : dayOver(x), parts, total: parts.reduce((n, p) => n + p.h, 0) }
   })
   const top = Math.max(S.norm, ...cols.map(c => c.total)) // godziny najwyższego słupka
   const sel = cols.find(c => c.k === hit)
@@ -145,9 +146,9 @@ export function Month3DChart({ slices, draft }: ChartProps) {
       <figcaption className="mt-1 min-h-9 text-center text-xs leading-snug text-muted-foreground">
         {sel ? (
           <>
-            <b className="font-mono font-semibold text-foreground">{title(sel)} · {fmt(sel.total)} h</b>
+            <b className="font-mono font-semibold text-foreground">{title(sel)} · <Hrs v={sel.total} /> <Deviation gap={sel.gap} over={sel.over} className="ml-1" /></b>
             <span className="flex flex-wrap justify-center gap-x-3">
-              {sel.parts.map(p => <span key={p.p} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: p.color }} />{p.label} {fmt(p.h)} h</span>)}
+              {sel.parts.map(p => <span key={p.p} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: p.color }} />{p.label} <Hrs v={p.h} /></span>)}
             </span>
           </>
         ) : 'Przeciągnij, aby obrócić. Wskaż słupek, aby zobaczyć dzień.'}

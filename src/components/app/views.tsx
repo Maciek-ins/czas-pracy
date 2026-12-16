@@ -2,10 +2,10 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, StickyNoteIcon, TreePalmIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { S, day, dayGap, emit, dayTotal, match, pcol, pname, toggleVacation } from '@/lib/store'
+import { S, day, dayGap, dayOver, emit, dayTotal, match, pcol, pname, toggleVacation } from '@/lib/store'
 import { WD, fmt, isoWeek, monthDays, pct, todayKey } from '@/lib/time'
 import { cn } from '@/lib/utils'
-import { Switch, Tag } from './primitives'
+import { Deviation, Hrs, Switch, Tag } from './primitives'
 
 type Handlers = { onAdd: (k: string) => void; onEdit: (k: string, id: string) => void; onNote: (k: string) => void }
 
@@ -13,7 +13,7 @@ type Handlers = { onAdd: (k: string) => void; onEdit: (k: string, id: string) =>
 const todayRow = 'bg-linear-to-r from-primary/14 via-primary/5 to-transparent shadow-[inset_3px_0_0_var(--primary),inset_0_1px_0_oklch(0.84_0.14_200/0.35),inset_0_-1px_0_oklch(0.84_0.14_200/0.35)]'
 const todayNum = "text-primary [text-shadow:0_0_10px_var(--primary)] before:mr-0.5 before:text-[9px] before:content-['▶']"
 // Siatka dnia: dzień | wpisy | suma; siatka wpisu: projekt | zadanie | notatka | czas
-const rowGrid = "grid grid-cols-[minmax(150px,200px)_minmax(0,1fr)_104px] max-md:grid-cols-[minmax(0,1fr)_auto]"
+const rowGrid = "grid grid-cols-[minmax(150px,200px)_minmax(0,1fr)_132px] max-md:grid-cols-[minmax(0,1fr)_auto]"
 // Przeszłe dni z większą liczbą wpisów są zwinięte do tylu wierszy
 const COLLAPSE_AFTER = 2
 // Przeszłe dni są przygaszone; pełny kontrast wraca po najechaniu i przy fokusie
@@ -21,9 +21,9 @@ const pastDim = "*:opacity-70 *:transition-opacity hover:*:opacity-100 focus-wit
 const entryGrid = "grid w-full grid-cols-[minmax(0,220px)_minmax(0,1.6fr)_minmax(0,1fr)_72px] items-center max-md:grid-cols-[minmax(0,1fr)_auto]"
 
 /** Miernik wypełnienia normy dnia (segmentowany jak wskaźnik HUD). */
-const DayMeter = ({ value, warn }: { value: number; warn?: boolean }) => (
+const DayMeter = ({ value, warn, over }: { value: number; warn?: boolean; over?: boolean }) => (
   <span className="block h-1 w-16 bg-secondary bg-[repeating-linear-gradient(90deg,transparent_0_7px,var(--background)_7px_8px)] max-md:hidden" aria-hidden="true">
-    <i className={cn("block h-full", warn ? "bg-highlight" : "bg-primary")} style={{ width: `${Math.min(1, value) * 100}%` }} />
+    <i className={cn("block h-full", warn ? "bg-highlight" : over ? "bg-over" : "bg-primary")} style={{ width: `${Math.min(1, value) * 100}%` }} />
   </span>
 )
 
@@ -98,7 +98,7 @@ export function TableView({ onAdd, onEdit, onNote }: Handlers) {
       </div>
 
       {list.map((x, i) => {
-        const d = day(x.k), tot = dayTotal(x.k), ws = d.w.filter(match), gap = dayGap(x, tk)
+        const d = day(x.k), tot = dayTotal(x.k), ws = d.w.filter(match), gap = dayGap(x, tk), over = dayOver(x)
         const wk = isoWeek(S.y, S.m, x.d), prev = list[i - 1], newWeek = !S.q && (!prev || isoWeek(S.y, S.m, prev.d) !== wk), wsum = weeks.get(wk)!
         const collapsible = x.k < tk && !S.q && ws.length > COLLAPSE_AFTER
         const collapsed = collapsible && !expanded.has(x.k)
@@ -110,7 +110,10 @@ export function TableView({ onAdd, onEdit, onNote }: Handlers) {
             <div data-week-now={wk === nowWeek || undefined}
               className="flex scroll-mt-3 items-center gap-3 border-t bg-secondary/50 px-3 py-1.5 md:scroll-mt-[calc(var(--header-h)+2.25rem)] font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase first:border-t-0">
               <span className="text-primary/90">Tydzień {wk}{wk === nowWeek && <span className="ml-2 text-highlight">· bieżący</span>}</span>
-              <span className="ml-auto tabular-nums"><b className={cn("font-semibold text-foreground", wsum.norm && wsum.sum >= wsum.norm && "text-success")}>{fmt(wsum.sum)}</b> / {fmt(wsum.norm)} h</span>
+              <span className="ml-auto flex items-baseline gap-2 tabular-nums">
+                <Deviation over={Math.max(0, wsum.sum - wsum.norm)} className="text-[11px]" />
+                <span><b className={cn("font-semibold text-foreground", wsum.norm && wsum.sum >= wsum.norm && "text-success")}>{fmt(wsum.sum)}</b> / <Hrs v={wsum.norm} /></span>
+              </span>
               <DayMeter value={wsum.norm ? wsum.sum / wsum.norm : 0} />
             </div>
           )}
@@ -143,7 +146,7 @@ export function TableView({ onAdd, onEdit, onNote }: Handlers) {
                   <span className="max-md:col-1">{e.p && <Tag color={pcol(e.p)} className="text-[13px]">{pname(e.p)}</Tag>}</span>
                   <span className="max-md:col-span-full max-md:empty:hidden" title={e.x}>{e.x}</span>
                   <span className="text-muted-foreground max-md:col-span-full max-md:empty:hidden" title={e.n}>{e.n}</span>
-                  <span className="text-right font-mono font-medium tabular-nums max-md:col-2 max-md:row-1">{e.h ? fmt(e.h) + " h" : <span className="text-xs text-highlight">brak h</span>}</span>
+                  <span className="pl-0! text-right font-mono font-medium tabular-nums max-md:col-2 max-md:row-1">{e.h ? <Hrs v={e.h} /> : <span className="text-xs text-highlight">brak h</span>}</span>
                 </button>
               )) : !d.v && (
                 <div className="flex min-h-9 items-center px-1.5 max-md:hidden">
@@ -154,7 +157,7 @@ export function TableView({ onAdd, onEdit, onNote }: Handlers) {
                 <button type="button" aria-expanded={!collapsed} onClick={() => toggleDay(x.k)}
                   className="flex min-h-8 w-full cursor-pointer items-center gap-1.5 border-t border-border/40 px-3 text-left text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-3.5">
                   {collapsed
-                    ? <><ChevronDownIcon />Pokaż jeszcze {hidden.length} · {fmt(hidden.reduce((s, e) => s + (+e.h || 0), 0))} h</>
+                    ? <><ChevronDownIcon />Pokaż jeszcze {hidden.length} · <Hrs v={hidden.reduce((s, e) => s + (+e.h || 0), 0)} /></>
                     : <><ChevronUpIcon />Zwiń</>}
                 </button>
               )}
@@ -163,11 +166,11 @@ export function TableView({ onAdd, onEdit, onNote }: Handlers) {
             <div className={cn("flex flex-col items-end justify-start gap-1.5 border-l px-3 py-3 font-mono text-sm font-semibold whitespace-nowrap tabular-nums max-md:col-2 max-md:row-1 max-md:border-l-0",
               tot >= S.norm && "text-success")}>
               <span className="flex items-baseline gap-1.5">
-                {gap ? <small className="text-xs font-semibold text-highlight" title={`Brakuje ${fmt(gap)} h do normy dnia`}>−{fmt(gap)} h</small>
-                  : tot > 0 && x.work && <small className="text-xs font-medium text-muted-foreground">{pct(tot / S.norm)}</small>}
-                {tot ? fmt(tot) + " h" : d.v && x.work ? <span className="font-medium text-muted-foreground">{fmt(S.norm)} h</span> : "–"}
+                <Deviation gap={gap} over={over} />
+                {!gap && !over && tot > 0 && x.work && <small className="text-xs font-medium text-muted-foreground">{pct(tot / S.norm)}</small>}
+                {tot ? <Hrs v={tot} /> : d.v && x.work ? <span className="font-medium text-muted-foreground"><Hrs v={S.norm} /></span> : "–"}
               </span>
-              {x.work && !d.v && <DayMeter value={tot / S.norm} warn={!!gap} />}
+              {x.work && !d.v && <DayMeter value={tot / S.norm} warn={!!gap} over={over > 0} />}
             </div>
           </div>
           </Fragment>
@@ -190,17 +193,18 @@ export function CalendarView({ onAdd, onEdit }: Handlers) {
       ))}
       {Array.from({ length: lead }, (_, i) => blank('l' + i))}
       {days.map(x => {
-        const d = day(x.k), tot = dayTotal(x.k), gap = dayGap(x, tk)
+        const d = day(x.k), tot = dayTotal(x.k), gap = dayGap(x, tk), over = dayOver(x)
         return (
           // Cała komórka otwiera nowy wpis myszą; z klawiatury służy przycisk „+ Dodaj”.
           <div key={x.k} data-today={x.k === tk || undefined} data-gap={gap ? '' : undefined} aria-current={x.k === tk ? 'date' : undefined} onClick={e => { if (e.target === e.currentTarget || !(e.target as HTMLElement).closest('button')) onAdd(x.k) }}
             className={cn('group/cell flex min-h-32 cursor-pointer flex-col gap-0.5 border-r border-b p-1.5 [&:nth-child(7n)]:border-r-0 max-md:min-h-21 max-md:p-1',
               (!x.work || d.v) && 'bg-muted/60', x.k < tk && !gap && pastDim, gap && 'bg-highlight/5 shadow-[inset_0_-3px_0_var(--highlight)]',
               x.k === tk && todayRow)}>
-            <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center justify-between gap-1 max-md:flex-wrap max-md:gap-y-0">
               <b className={cn('font-mono font-semibold', x.k === tk && todayNum)}>{x.d}</b>
-              <span className={cn('font-mono text-[13px] font-semibold tabular-nums max-md:text-xs', gap && 'text-highlight')} title={gap ? `Brakuje ${fmt(gap)} h` : undefined}>
-                {gap ? `${fmt(tot)}/${fmt(S.norm)} h` : tot ? fmt(tot) + ' h' : ''}</span>
+              {(gap > 0 || tot > 0) && <span className={cn('ml-auto flex flex-wrap items-baseline justify-end gap-x-1.5 font-mono text-[13px] font-semibold tabular-nums max-md:text-xs', gap && 'text-highlight')}>
+                <Deviation gap={gap} over={over} className="max-md:hidden" /><Deviation gap={gap} over={over} bare className="md:hidden" />
+                <span className="whitespace-nowrap">{fmt(tot)}<span className="ml-[0.12em] max-md:hidden">h</span></span></span>}
             </div>
             {x.hol && <span className="text-xs leading-tight text-highlight max-md:hidden">{x.hol}</span>}
             {d.v && <span className="self-start max-md:hidden"><VacationBadge /></span>}
@@ -208,7 +212,7 @@ export function CalendarView({ onAdd, onEdit }: Handlers) {
               <button key={e.id} type="button" title={pname(e.p) + (e.x ? ': ' + e.x : '')} onClick={() => onEdit(x.k, e.id)}
                 style={{ '--c': pcol(e.p) } as CSSProperties}
                 className="min-h-6.5 cursor-pointer truncate rounded-md border-l-3 border-(--c) bg-[color-mix(in_srgb,var(--c)_16%,transparent)] px-1.5 py-0.5 text-left text-[13px] font-medium hover:bg-[color-mix(in_srgb,var(--c)_28%,transparent)] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none max-md:min-h-2 max-md:border-l-0 max-md:bg-(--c) max-md:p-0 max-md:text-[0px]">
-                {e.h ? fmt(e.h) + ' h · ' : ''}{e.x || pname(e.p)}
+                {e.h ? <><Hrs v={e.h} /> · </> : ''}{e.x || pname(e.p)}
               </button>
             ))}
             <div className="mt-auto flex items-center justify-between max-md:hidden">

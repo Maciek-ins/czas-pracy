@@ -4,6 +4,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { S, VAC, day, type Draft } from '@/lib/store'
 import { fmt, monthDays, pct, todayKey, type MonthDay } from '@/lib/time'
 import { cn } from '@/lib/utils'
+import { Hrs } from './primitives'
 
 /** Jeden projekt na wykresie: klucz serii (bezpieczny dla CSS), godziny, kolor i nazwa. */
 export type Slice = { key: string; p: string; h: number; color: string; label: string }
@@ -19,7 +20,7 @@ const hoursTooltip = (config: ChartConfig) => (
       <span className="flex items-center gap-1.5 text-muted-foreground">
         <i className="size-2" style={{ background: `var(--color-${item.payload.key})` }} />{config[item.payload.key]?.label}
       </span>
-      <span className="font-mono font-medium tabular-nums">{fmt(Number(v ?? 0))} h</span>
+      <span className="font-mono font-medium tabular-nums"><Hrs v={Number(v ?? 0)} /></span>
     </div>
   )} />
 )
@@ -31,13 +32,13 @@ const Readout = ({ total, norm, hit }: { total: number; norm: number; hit?: Slic
       <>
         <b className="font-mono text-[28px] leading-none font-semibold tabular-nums" style={{ color: hit.color, textShadow: `0 0 14px ${hit.color}` }}>{pct(norm ? hit.h / norm : 0)}</b>
         <span className="mt-1.5 truncate text-xs leading-tight">{hit.label}</span>
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{fmt(hit.h)} h</span>
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums"><Hrs v={hit.h} /></span>
       </>
     ) : (
       <>
         <b className="hud-glow font-mono text-[38px] leading-none font-semibold tracking-tight text-primary tabular-nums">{pct(norm ? total / norm : 0)}</b>
         <span className="hud-label mt-1.5">etatu</span>
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{fmt(total)}/{fmt(norm)} h</span>
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">{fmt(total)}/<Hrs v={norm} /></span>
       </>
     )}
   </div>
@@ -223,7 +224,7 @@ export function DaysChart({ slices, config, draft }: ChartProps) {
           formatter={(v, n) => (
             <div className="flex w-full items-center justify-between gap-3">
               <span className="flex items-center gap-1.5 text-muted-foreground"><i className="size-2 rounded-full" style={{ background: `var(--color-${n})` }} />{config[String(n)]?.label}</span>
-              <span className="font-mono font-medium tabular-nums">{fmt(Number(v ?? 0))} h</span>
+              <span className="font-mono font-medium tabular-nums"><Hrs v={Number(v ?? 0)} /></span>
             </div>
           )} />} />
         {slices.map(s => (

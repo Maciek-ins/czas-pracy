@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { SparklesIcon, TreePalmIcon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { S, VAC, monthStats, pcol, pname } from '@/lib/store'
 import { MGEN, MONTHS, fmt, pad, pct, plural, todayKey } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { DotBar, DotRing, type Slice } from './charts'
+import { Hrs } from './primitives'
 
 // --- Raport tekstowy do schowka (panel i ekran rozliczenia) ---
 export function CopyReport({ className, variant = 'outline' }: { className?: string; variant?: 'outline' | 'default' }) {
@@ -128,7 +129,7 @@ function Settlement({ onClose }: { onClose: () => void }) {
   const hit = active !== null ? m.slices[active] : undefined
   const stats = [
     { label: 'Dni z pracą', v: m.days, sub: `z ${m.workDays} roboczych` },
-    { label: 'Najwięcej czasu', v: part(m.task?.h || 0) * 100, unit: '%', sub: m.task ? `${m.task.name} · ${fmt(m.task.h)} h` : 'brak opisanych zadań' },
+    { label: 'Najwięcej czasu', v: part(m.task?.h || 0) * 100, unit: '%', sub: m.task ? <>{m.task.name} · <Hrs v={m.task.h} /></> : 'brak opisanych zadań' },
     { label: 'Projekty dziennie', v: m.perDay, digits: 1, sub: 'średnio w dniu z pracą' },
     { label: 'Dni skupienia', v: m.focus, sub: 'tylko jeden projekt w ciągu dnia' },
   ]
@@ -227,7 +228,7 @@ function RankRow({ slice: s, rank, share, width, delay, run, dim, onHover }: {
   )
 }
 
-function Stat({ label, v: target, unit, digits = 0, sub, delay, run }: { label: string; v: number; unit?: string; digits?: number; sub: string; delay: number; run: boolean }) {
+function Stat({ label, v: target, unit, digits = 0, sub, delay, run }: { label: string; v: number; unit?: string; digits?: number; sub: ReactNode; delay: number; run: boolean }) {
   const v = useCountUp(target, delay + 0.15, run, 600)
   return (
     <div className="end-card glass hud-corners bg-card p-4 ring-1 ring-border" style={at(delay)}>

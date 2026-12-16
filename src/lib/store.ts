@@ -86,6 +86,12 @@ export function dayGap(x: { k: string; work: boolean }, tk = todayKey()) {
   return miss > 0.01 ? miss : 0
 }
 
+/** Godziny ponad wymiar dnia; w dni wolne i na urlopie liczy się cały wpisany czas (tak jak w bilansie). */
+export function dayOver(x: { k: string; work: boolean }) {
+  const over = dayTotal(x.k) - (x.work && !day(x.k).v ? S.norm : 0)
+  return over > 0.01 ? over : 0
+}
+
 /** Bilans miesiąca do wczoraj: ile godzin powinno być, ile jest i które dni mają braki. */
 export function balanceToDate() {
   const tk = todayKey(), past = monthDays(S.y, S.m).filter(x => x.k < tk)
