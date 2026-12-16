@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# Czas pracy
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Ewidencja czasu pracy z podziałem na projekty (React, TypeScript, Vite, Tailwind).
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Bez dodatkowej konfiguracji dane są zapisywane tylko w przeglądarce.
+
+## Baza danych (Supabase)
+
+1. Utwórz projekt na [supabase.com](https://supabase.com).
+2. Otwórz **SQL Editor**, wklej zawartość `supabase/migrations/20261216120000_init.sql` i uruchom (jeden raz).
+3. Skopiuj `.env.example` do `.env.local` i wpisz adres projektu oraz klucz **publishable** (lub starszy **anon**).
+   Klucza `secret` / `service_role` nie wolno tu wpisywać: omija zabezpieczenia i trafiłby do przeglądarki.
+4. W **Authentication → URL Configuration** ustaw **Site URL** na adres aplikacji (lokalnie ten, który wypisuje `npm run dev`).
+5. Uruchom ponownie `npm run dev`, załóż konto i potwierdź je linkiem z e-maila.
+   Konto możesz też dodać ręcznie w **Authentication → Users → Add user**.
+6. Przy pierwszym logowaniu aplikacja zaproponuje przeniesienie danych z przeglądarki na konto.
+
+Jeśli aplikacja ma być tylko dla Ciebie, po założeniu konta wyłącz rejestrację w ustawieniach **Authentication**.
+
+### Jak to działa
+
+- Tabele: `settings`, `projects`, `days`, `entries`. RLS ogranicza każdego użytkownika do własnych wierszy.
+- `src/lib/cloud.ts` wczytuje całość funkcją `load_data()` i zapisuje zmienione dni funkcją `save_data()`.
+- Zmiany z innych urządzeń pojawiają się po powrocie do karty. Przy równoczesnej edycji tego samego dnia
+  wygrywa ostatni zapis; podobnie lista projektów zapisuje się w całości.

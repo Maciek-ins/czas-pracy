@@ -9,6 +9,8 @@ export type View = 'table' | 'cal' | 'line'
 
 const LKEY = 'czasPracy.v1'
 const now = new Date()
+/** Baza Supabase jest włączona, gdy w .env.local ustawiono adres i klucz. */
+const CLOUD = !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
 
 export const S = {
   projects: [] as Project[],
@@ -20,7 +22,11 @@ export const S = {
   showAll: false,
   q: '',
   ready: false,
-  mode: 'wait' as 'wait' | 'local' | 'db',
+  mode: 'wait' as 'wait' | 'local' | 'db' | 'cloud',
+  // Logowanie (tylko z bazą Supabase); 'off': bez kont
+  auth: (CLOUD ? 'wait' : 'off') as 'off' | 'wait' | 'out' | 'in',
+  email: '',
+  localOffer: null as ImportData | null, // dane z przeglądarki do przeniesienia na puste konto
   status: { text: 'Wczytywanie danych…', warn: false },
 }
 
@@ -110,6 +116,10 @@ export function monthStats(draft?: Draft | null) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let db: any = null, base = ''
 const dirty: Record<string, number> = {}, chain: Record<string, Promise<unknown>> = {}
+/** Zapis do Supabase (cloud.ts): zgłoszenie zmienionego dnia lub ustawień. */
+type Remote = { day: (k: string) => void; settings: () => void }
+let remote: Remote | null = null
+export const setRemote = (r: Remote) => { remote = r }
 let setDirty = false, settingsTimer: ReturnType<typeof setTimeout> | undefined
 
 export function setStatus(text: string, warn = false) { S.status = { text, warn }; emit() }
@@ -122,6 +132,7 @@ function queue(id: string, fn: () => Promise<unknown>) {
 export function saveDay(k: string) {
   if (!S.ready) return
   if (S.mode === 'local') { persistLocal(); return }
+  if (remote) { remote.day(k); return }
   dirty[k] = (dirty[k] || 0) + 1
   const copy = JSON.parse(JSON.stringify(day(k))), ref = db.doc(base + '/d' + k)
   queue(k, async () => { try { if (isEmpty(copy)) await ref.delete(); else await ref.set(copy) } finally { dirty[k]-- } })
@@ -129,6 +140,7 @@ export function saveDay(k: string) {
 export function saveSettings() {
   if (!S.ready) return
   if (S.mode === 'local') { persistLocal(); return }
+  if (remote) { remote.settings(); return }
   setDirty = true
   clearTimeout(settingsTimer)
   settingsTimer = setTimeout(() => {
@@ -212,6 +224,24 @@ function applyDoc(id: string, data: any) {
   if (id === 'settings') { if (!setDirty) { S.projects = (data.projects || []).map((p: Project) => ({ ...p, color: migrateColor(p.color) })); S.norm = +data.norm || 8 } return }
   if (id[0] === 'd') { const k = id.slice(1); if (!dirty[k]) S.days[k] = fromDoc(data) }
 }
+/** Zastępuje dane w pamięci zapisanym zestawem (przeglądarka, plik przykładowy albo baza). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function loadData(v: any) {
+  S.projects = (v.projects || []).map((p: Project) => ({ ...p, color: migrateColor(p.color) }))
+  S.norm = +v.norm || 8
+  S.days = Object.fromEntries(Object.entries(v.days || {}).map(([k, d]) => [k, fromDoc(d)]))
+}
+/** Dane zapisane wcześniej w tej przeglądarce; null, gdy ich nie ma. */
+export function readLocal(): ImportData | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LKEY) || 'null')
+    if (!v?.projects?.length && !Object.keys(v?.days || {}).length) return null
+    return {
+      projects: (v.projects || []).map((p: Project) => ({ ...p, color: migrateColor(p.color) })), norm: +v.norm || 8,
+      days: Object.fromEntries(Object.entries(v.days || {}).map(([k, d]) => [k, fromDoc(d)])),
+    }
+  } catch { return null }
+}
 async function startLocal(msg: string) {
   if (S.ready) return
   S.mode = 'local'
@@ -223,7 +253,7 @@ async function startLocal(msg: string) {
       localStorage.setItem(LKEY, JSON.stringify({ projects: v.projects, norm: v.norm, days: v.days }))
       msg = 'Wczytano przykładowe dane (tryb deweloperski).'
     }
-    if (v) { S.projects = (v.projects || []).map((p: Project) => ({ ...p, color: migrateColor(p.color) })); S.norm = +v.norm || 8; for (const [k, d] of Object.entries(v.days || {})) S.days[k] = fromDoc(d) }
+    if (v) loadData(v)
   } catch { /* uszkodzone dane */ }
   S.ready = true
   setStatus(msg)
@@ -240,6 +270,11 @@ export async function start() {
   started = true
   try { const v = localStorage.getItem('czasPracy.view'); if (v === 'cal' || v === 'line') S.view = v } catch { /* brak storage */ }
   emit()
+  if (CLOUD) {
+    try { (await import('./cloud')).startCloud() }
+    catch (err) { console.error(err); setStatus('Nie udało się połączyć z bazą. Sprawdź adres i klucz Supabase, potem odśwież stronę.', true) }
+    return
+  }
   if (!window.claude?.use) { await startLocal('Dane zapisywane tylko w tej przeglądarce.'); return }
   try {
     const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')])

@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CalendarCheckIcon, ChevronLeftIcon, ChevronRightIcon, FoldersIcon, PlusIcon, SearchIcon, TreePalmIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SignOutButton } from '@/components/app/auth'
 import { ChartPanel } from '@/components/app/chart-panel'
 import { EntryDialog, NoteDialog, ProjectsDialog, VacationDialog, type EntryTarget } from '@/components/app/dialogs'
 import { Toaster } from '@/components/app/primitives'
 import { segBtn } from '@/components/app/styles'
 import { CalendarView, TableView } from '@/components/app/views'
 import { TimelineView } from '@/components/app/timeline'
-import { S, day, emit, match, start, useStore, type Draft, type View } from '@/lib/store'
+import { S, day, emit, match, useStore, type Draft, type View } from '@/lib/store'
 import { MONTHS, monthDays, pad, plural, todayKey } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
@@ -37,8 +38,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   const [preview, setPreview] = useState<{ draft: Draft | null; newName: string }>({ draft: null, newName: '' })
-
-  useEffect(() => { start() }, [])
 
   // Wysokość przypiętego nagłówka jako --header-h (dla przyklejonego panelu i nagłówka tabeli)
   const headerRef = useRef<HTMLElement>(null)
@@ -105,13 +104,14 @@ export default function App() {
                 {hits && (hits.days ? `${plural(hits.entries, 'wpis', 'wpisy', 'wpisów')} · ${plural(hits.days, 'dzień', 'dni', 'dni')}` : 'brak wyników')}
               </span>
             </search>
-            <div className={cn('flex flex-wrap items-center justify-end gap-x-4 gap-y-1 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase', !S.status.warn && 'max-md:hidden')}>
+            <div className={cn('flex flex-wrap items-center justify-end gap-x-4 gap-y-1 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase', !S.status.warn && S.auth !== 'in' && 'max-md:hidden')}>
               <span className="flex items-center gap-1.5 max-md:hidden">
                 <i className={cn('hud-blink size-1.5 rounded-full', S.status.warn ? 'bg-highlight shadow-[0_0_8px_var(--highlight)]' : 'bg-primary shadow-[0_0_8px_var(--primary)]')} />
                 {S.ready ? 'sys · online' : 'sys · init'}
               </span>
-              <span className={cn('normal-case tracking-normal', S.status.warn && 'font-semibold text-highlight')}>{S.status.text}</span>
+              <span className={cn('normal-case tracking-normal', S.status.warn ? 'font-semibold text-highlight' : 'max-md:hidden')}>{S.status.text}</span>
               <Clock />
+              <SignOutButton />
             </div>
           </div>
 

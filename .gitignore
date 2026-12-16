@@ -25,3 +25,10 @@ dist-ssr
 
 # Zrzuty i logi z testów w przeglądarce
 .playwright-mcp
+
+# Klucze i adresy środowiska (.env.local obejmuje *.local)
+.env
+
+# Pliki robocze Supabase CLI
+supabase/.temp
+supabase/.branches
