@@ -8,6 +8,8 @@ export type Draft = Entry & { k: string }
 export type View = 'table' | 'cal' | 'line'
 
 const LKEY = 'czasPracy.v1'
+/** Dane konta testowego (sessionStorage: znikają po zamknięciu karty). */
+export const DEMO_KEY = 'czasPracy.demo'
 const now = new Date()
 /** Baza Supabase jest włączona, gdy w .env.local ustawiono adres i klucz. */
 const CLOUD = !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
@@ -25,6 +27,7 @@ export const S = {
   mode: 'wait' as 'wait' | 'local' | 'db' | 'cloud',
   // Logowanie (tylko z bazą Supabase); 'off': bez kont
   auth: (CLOUD ? 'wait' : 'off') as 'off' | 'wait' | 'out' | 'in',
+  demo: false, // konto testowe: przykładowe dane, bez bazy
   email: '',
   name: '', // imię z konta
   localOffer: null as ImportData | null, // dane z przeglądarki do przeniesienia na puste konto
@@ -131,7 +134,8 @@ let setDirty = false, settingsTimer: ReturnType<typeof setTimeout> | undefined
 
 export function setStatus(text: string, warn = false) { S.status = { text, warn }; emit() }
 function persistLocal() {
-  try { localStorage.setItem(LKEY, JSON.stringify({ projects: S.projects, norm: S.norm, days: S.days })) } catch { /* pełny storage */ }
+  const v = JSON.stringify({ projects: S.projects, norm: S.norm, days: S.days })
+  try { if (S.demo) sessionStorage.setItem(DEMO_KEY, v); else localStorage.setItem(LKEY, v) } catch { /* pełny storage */ }
 }
 function queue(id: string, fn: () => Promise<unknown>) {
   chain[id] = (chain[id] || Promise.resolve()).then(fn).catch(err => { console.error(err); setStatus('Nie udało się zapisać zmian. Spróbuj ponownie.', true) })
@@ -278,7 +282,9 @@ export async function start() {
   try { const v = localStorage.getItem('czasPracy.view'); if (v === 'cal' || v === 'line') S.view = v } catch { /* brak storage */ }
   emit()
   if (CLOUD) {
-    try { (await import('./cloud')).startCloud() }
+    let demo = false
+    try { demo = !!sessionStorage.getItem(DEMO_KEY) } catch { /* brak storage */ }
+    try { if (demo) (await import('./demo')).startDemo(); else (await import('./cloud')).startCloud() }
     catch (err) { console.error(err); setStatus('Nie udało się połączyć z bazą. Sprawdź adres i klucz Supabase, potem odśwież stronę.', true) }
     return
   }

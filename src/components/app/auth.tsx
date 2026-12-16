@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { CheckIcon, LogOutIcon, PencilIcon } from 'lucide-react'
+import { CheckIcon, FlaskConicalIcon, LogOutIcon, PencilIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { S, applyImport, emit, isEmpty, start, useStore } from '@/lib/store'
@@ -18,7 +18,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   return <Session>{children}</Session>
 }
 
-const leave = async () => (await import('@/lib/cloud')).signOut()
+const leave = async () => (S.demo ? (await import('@/lib/demo')).leaveDemo() : (await import('@/lib/cloud')).signOut())
 
 /** Aplikacja po zalogowaniu; do wczytania danych przykrywa ją ekran bazy. */
 function Session({ children }: { children: ReactNode }) {
@@ -44,6 +44,11 @@ function LoginScreen() {
     try { setMsg(await (await import('@/lib/cloud')).signIn(email.trim(), pass, create, name.trim())) }
     catch (err) { console.error(err); setMsg({ err: 'Nie udało się połączyć z kontem. Spróbuj ponownie.', info: '' }) }
     setBusy(false)
+  }
+  const demo = async () => {
+    setBusy(true)
+    try { (await import('@/lib/demo')).startDemo() }
+    catch (err) { console.error(err); setMsg({ err: 'Nie udało się otworzyć konta testowego. Spróbuj ponownie.', info: '' }); setBusy(false) }
   }
 
   return (
@@ -71,6 +76,10 @@ function LoginScreen() {
         <Button type="button" variant="ghost" size="lg" onClick={() => { setCreate(!create); setMsg({ err: '', info: '' }) }}>
           {create ? 'Mam już konto' : 'Nie mam konta'}
         </Button>
+        <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <Button type="button" variant="outline" size="lg" disabled={busy} onClick={demo}><FlaskConicalIcon data-icon="inline-start" />Wypróbuj konto testowe</Button>
+          <p className="m-0 text-center text-[13px] text-muted-foreground">Bez hasła, z przykładowymi danymi. Zmiany znikną po zamknięciu karty.</p>
+        </div>
       </form>
     </main>
   )
@@ -129,8 +138,8 @@ function Identity() {
         {edit === null ? (
           <div className="flex items-center gap-1">
             <p className={cn('m-0 min-w-0 wrap-anywhere', S.name ? 'font-medium' : 'text-muted-foreground')}>{S.name || 'Brak imienia'}</p>
-            <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={() => { setErr(''); setEdit(S.name) }}
-              className="flex-none text-muted-foreground opacity-0 transition-opacity group-hover/id:opacity-100 hover:text-primary focus-visible:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"><PencilIcon /></Button>
+            {!S.demo && <Button variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={() => { setErr(''); setEdit(S.name) }}
+              className="flex-none text-muted-foreground opacity-0 transition-opacity group-hover/id:opacity-100 hover:text-primary focus-visible:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"><PencilIcon /></Button>}
           </div>
         ) : (
           <form noValidate onSubmit={submit} className="mb-1.5 flex gap-1.5">
@@ -140,7 +149,7 @@ function Identity() {
           </form>
         )}
         <ErrorText>{err}</ErrorText>
-        <p className="m-0 text-xs break-all text-muted-foreground">{S.email}</p>
+        <p className="m-0 text-xs wrap-anywhere text-muted-foreground">{S.demo ? 'Przykładowe dane. Zmiany znikną po zamknięciu karty.' : S.email}</p>
       </div>
     </div>
   )
@@ -159,7 +168,7 @@ export function AccountMenu() {
   }
   return (
     <>
-      <button ref={btn} type="button" popoverTarget={id} aria-label={`Konto: ${S.name || S.email}`} title={S.email}
+      <button ref={btn} type="button" popoverTarget={id} aria-label={`Konto: ${S.name || S.email}`} title={S.email || S.name}
         className="flex cursor-pointer items-center gap-2 rounded-full outline-none hover:shadow-[0_0_14px_-2px_var(--glow)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
         <Avatar />
         {S.name && <span className="max-w-32 truncate pr-2 font-sans text-sm tracking-normal text-foreground normal-case max-xl:hidden">{S.name}</span>}
@@ -168,7 +177,7 @@ export function AccountMenu() {
         className="fixed inset-auto m-0 w-max max-w-[min(320px,calc(100vw-16px))] hud-corners bg-popover p-4 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-[0_0_40px_-12px_var(--glow)] ring-1 ring-border backdrop-blur-xl">
         <Identity />
         <Button variant="outline" size="lg" className="mt-3 w-full" onClick={async () => { pop.current?.hidePopover(); await leave() }}>
-          <LogOutIcon data-icon="inline-start" />Wyloguj
+          <LogOutIcon data-icon="inline-start" />{S.demo ? 'Wyjdź z konta testowego' : 'Wyloguj'}
         </Button>
       </div>
     </>

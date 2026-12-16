@@ -71,9 +71,9 @@ export function DbLoader({ onDone, onSignOut }: { onDone: () => void; onSignOut:
             {Math.round(p * 100)}<span className="ml-0.5 text-2xl">%</span>
           </p>
         )}
-        <p className="m-0 mt-4 font-mono text-base font-semibold tracking-[0.18em] uppercase">{S.name ? `Cześć, ${S.name}` : 'Baza danych'}</p>
+        <p className="m-0 mt-4 font-mono text-base font-semibold tracking-[0.18em] uppercase">{S.demo ? S.name : S.name ? `Cześć, ${S.name}` : 'Baza danych'}</p>
         <p role="status" className={cn('m-0 mt-1.5 min-h-5 font-mono text-[13px]', warn ? 'text-highlight' : 'text-muted-foreground')}>
-          {full ? 'Dane wczytane' : warn ? S.status.text : 'Wczytywanie danych z bazy…'}
+          {full ? 'Dane wczytane' : warn ? S.status.text : S.demo ? 'Wczytywanie przykładowych danych…' : 'Wczytywanie danych z bazy…'}
         </p>
         {warn ? <Button variant="outline" size="lg" className="mt-4" onClick={onSignOut}>Wyloguj</Button> : (
           <dl aria-hidden="true" className="m-0 mt-6 grid grid-cols-3 divide-x divide-border">

@@ -66,6 +66,7 @@ async function refresh() {
 }
 
 function setUser(id: string, email: string, name: string) {
+  if (S.demo) return // karta z kontem testowym; wyjście z niego przeładowuje stronę
   if (S.name !== name) { S.name = name; emit() }
   if (id === user && S.auth !== 'wait') return
   clearTimeout(timer)
