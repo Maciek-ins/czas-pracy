@@ -1,0 +1,867 @@
+{
+  "app": "czas-pracy",
+  "version": 2,
+  "exported": "2026-12-15 12:00",
+  "norm": 8,
+  "projects": [
+    {
+      "id": "p-portal",
+      "name": "Portal klienta",
+      "color": "#0ab2ab",
+      "archived": false
+    },
+    {
+      "id": "p-mobile",
+      "name": "Aplikacja mobilna",
+      "color": "#d28f09",
+      "archived": false
+    },
+    {
+      "id": "p-ds",
+      "name": "Design system",
+      "color": "#3986e4",
+      "archived": false
+    },
+    {
+      "id": "p-crm",
+      "name": "Integracja CRM",
+      "color": "#6ab138",
+      "archived": false
+    },
+    {
+      "id": "p-int",
+      "name": "Sprawy wewnętrzne",
+      "color": "#9b79ee",
+      "archived": false
+    }
+  ],
+  "days": {
+    "2026-11-02": {
+      "w": [
+        {
+          "id": "e1",
+          "p": "p-ds",
+          "h": 4,
+          "x": "Przegląd kontrastu",
+          "n": ""
+        },
+        {
+          "id": "e2",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Formularz reklamacji",
+          "n": ""
+        },
+        {
+          "id": "e3",
+          "p": "p-int",
+          "h": 2,
+          "x": "Retrospektywa",
+          "n": "Do dokończenia jutro"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-03": {
+      "w": [
+        {
+          "id": "e4",
+          "p": "p-crm",
+          "h": 5,
+          "x": "Webhooki zamówień",
+          "n": ""
+        },
+        {
+          "id": "e5",
+          "p": "p-crm",
+          "h": 2,
+          "x": "Obsługa błędów synchronizacji",
+          "n": "Wymaga konsultacji z backendem"
+        },
+        {
+          "id": "e6",
+          "p": "p-crm",
+          "h": 1,
+          "x": "Mapowanie pól kontaktów",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-04": {
+      "w": [
+        {
+          "id": "e7",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e8",
+          "p": "p-crm",
+          "h": 2.5,
+          "x": "Spotkanie z dostawcą API",
+          "n": ""
+        },
+        {
+          "id": "e9",
+          "p": "p-mobile",
+          "h": 3.5,
+          "x": "Testy na urządzeniach",
+          "n": "Do dokończenia jutro"
+        },
+        {
+          "id": "e10",
+          "p": "p-crm",
+          "h": 1.5,
+          "x": "Obsługa błędów synchronizacji",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-05": {
+      "w": [
+        {
+          "id": "e11",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e12",
+          "p": "p-crm",
+          "h": 2.5,
+          "x": "Mapowanie pól kontaktów",
+          "n": ""
+        },
+        {
+          "id": "e13",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Refaktor routingu",
+          "n": ""
+        },
+        {
+          "id": "e14",
+          "p": "p-portal",
+          "h": 3,
+          "x": "Warsztat z klientem",
+          "n": "Czekam na feedback od klienta"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-06": {
+      "w": [
+        {
+          "id": "e15",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e16",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Refaktor routingu",
+          "n": "Wymaga konsultacji z backendem"
+        },
+        {
+          "id": "e17",
+          "p": "p-portal",
+          "h": 4,
+          "x": "Formularz reklamacji",
+          "n": ""
+        },
+        {
+          "id": "e18",
+          "p": "p-portal",
+          "h": 1.5,
+          "x": "Przegląd makiet panelu klienta",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-09": {
+      "w": [
+        {
+          "id": "e19",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e20",
+          "p": "p-mobile",
+          "h": 3,
+          "x": "Testy na urządzeniach",
+          "n": ""
+        },
+        {
+          "id": "e21",
+          "p": "p-portal",
+          "h": 4,
+          "x": "Poprawki po testach UAT",
+          "n": "Ustalone na callu z PM"
+        },
+        {
+          "id": "e22",
+          "p": "p-portal",
+          "h": 0.5,
+          "x": "Warsztat z klientem",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-10": {
+      "w": [
+        {
+          "id": "e23",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e24",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Formularz reklamacji",
+          "n": ""
+        },
+        {
+          "id": "e25",
+          "p": "p-portal",
+          "h": 5,
+          "x": "Warsztat z klientem",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e26",
+          "p": "p-portal",
+          "h": 0.5,
+          "x": "Refaktor routingu",
+          "n": "Czekam na feedback od klienta"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-12": {
+      "w": [],
+      "n": "Długi weekend po 11 listopada",
+      "v": true
+    },
+    "2026-11-13": {
+      "w": [],
+      "n": "Długi weekend po 11 listopada",
+      "v": true
+    },
+    "2026-11-16": {
+      "w": [
+        {
+          "id": "e34",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e35",
+          "p": "p-mobile",
+          "h": 2.5,
+          "x": "Powiadomienia push",
+          "n": ""
+        },
+        {
+          "id": "e36",
+          "p": "p-portal",
+          "h": 5,
+          "x": "Widok historii zamówień",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-17": {
+      "w": [
+        {
+          "id": "e37",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Widok historii zamówień",
+          "n": "Blokuje nas dostęp do środowiska testowego"
+        },
+        {
+          "id": "e38",
+          "p": "p-ds",
+          "h": 2.5,
+          "x": "Przegląd kontrastu",
+          "n": "Wymaga konsultacji z backendem"
+        },
+        {
+          "id": "e39",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Formularz reklamacji",
+          "n": ""
+        },
+        {
+          "id": "e40",
+          "p": "p-mobile",
+          "h": 1.5,
+          "x": "Powiadomienia push",
+          "n": "Blokuje nas dostęp do środowiska testowego"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-18": {
+      "w": [
+        {
+          "id": "e41",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e42",
+          "p": "p-portal",
+          "h": 4,
+          "x": "Przegląd makiet panelu klienta",
+          "n": "Ustalone na callu z PM"
+        },
+        {
+          "id": "e43",
+          "p": "p-portal",
+          "h": 3.5,
+          "x": "Formularz reklamacji",
+          "n": "Blokuje nas dostęp do środowiska testowego"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-19": {
+      "w": [
+        {
+          "id": "e44",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e45",
+          "p": "p-ds",
+          "h": 4,
+          "x": "Przegląd kontrastu",
+          "n": ""
+        },
+        {
+          "id": "e46",
+          "p": "p-portal",
+          "h": 3.5,
+          "x": "Warsztat z klientem",
+          "n": "Wymaga konsultacji z backendem"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-20": {
+      "w": [
+        {
+          "id": "e47",
+          "p": "p-mobile",
+          "h": 3.5,
+          "x": "Poprawki dostępności",
+          "n": "Ustalone na callu z PM"
+        },
+        {
+          "id": "e48",
+          "p": "p-crm",
+          "h": 0.5,
+          "x": "Obsługa błędów synchronizacji",
+          "n": ""
+        }
+      ],
+      "n": "Krótszy dzień — wizyta u lekarza"
+    },
+    "2026-11-23": {
+      "w": [
+        {
+          "id": "e49",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e50",
+          "p": "p-mobile",
+          "h": 4,
+          "x": "Testy na urządzeniach",
+          "n": "Ustalone na callu z PM"
+        },
+        {
+          "id": "e51",
+          "p": "p-ds",
+          "h": 3.5,
+          "x": "Komponent tabeli",
+          "n": "Ustalone na callu z PM"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-24": {
+      "w": [
+        {
+          "id": "e52",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e53",
+          "p": "p-portal",
+          "h": 2.5,
+          "x": "Warsztat z klientem",
+          "n": ""
+        },
+        {
+          "id": "e54",
+          "p": "p-portal",
+          "h": 4,
+          "x": "Przegląd makiet panelu klienta",
+          "n": ""
+        },
+        {
+          "id": "e55",
+          "p": "p-portal",
+          "h": 1,
+          "x": "Przegląd makiet panelu klienta",
+          "n": "Ustalone na callu z PM"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-25": {
+      "w": [
+        {
+          "id": "e56",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e57",
+          "p": "p-mobile",
+          "h": 3.5,
+          "x": "Tryb offline",
+          "n": "Do dokończenia jutro"
+        },
+        {
+          "id": "e58",
+          "p": "p-mobile",
+          "h": 2,
+          "x": "Ekran logowania",
+          "n": ""
+        },
+        {
+          "id": "e59",
+          "p": "p-mobile",
+          "h": 2,
+          "x": "Testy na urządzeniach",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-26": {
+      "w": [
+        {
+          "id": "e60",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e61",
+          "p": "p-portal",
+          "h": 3,
+          "x": "Warsztat z klientem",
+          "n": ""
+        },
+        {
+          "id": "e62",
+          "p": "p-ds",
+          "h": 4.5,
+          "x": "Dokumentacja przycisków",
+          "n": "Ustalone na callu z PM"
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-27": {
+      "w": [
+        {
+          "id": "e63",
+          "p": "p-mobile",
+          "h": 4,
+          "x": "Powiadomienia push",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e64",
+          "p": "p-ds",
+          "h": 4,
+          "x": "Komponent tabeli",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-11-30": {
+      "w": [
+        {
+          "id": "e65",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e66",
+          "p": "p-ds",
+          "h": 2.5,
+          "x": "Tokeny kolorów",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e67",
+          "p": "p-mobile",
+          "h": 2.5,
+          "x": "Code review",
+          "n": ""
+        },
+        {
+          "id": "e68",
+          "p": "p-portal",
+          "h": 2.5,
+          "x": "Widok historii zamówień",
+          "n": "Blokuje nas dostęp do środowiska testowego"
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-01": {
+      "w": [
+        {
+          "id": "e69",
+          "p": "p-ds",
+          "h": 3.5,
+          "x": "Tokeny kolorów",
+          "n": ""
+        },
+        {
+          "id": "e70",
+          "p": "p-crm",
+          "h": 3.5,
+          "x": "Obsługa błędów synchronizacji",
+          "n": ""
+        },
+        {
+          "id": "e71",
+          "p": "p-ds",
+          "h": 1,
+          "x": "Dokumentacja przycisków",
+          "n": "Wymaga konsultacji z backendem"
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-02": {
+      "w": [
+        {
+          "id": "e72",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e73",
+          "p": "p-int",
+          "h": 2,
+          "x": "Rekrutacja — rozmowa techniczna",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e74",
+          "p": "p-portal",
+          "h": 1.5,
+          "x": "Refaktor routingu",
+          "n": ""
+        }
+      ],
+      "n": "Krótszy dzień — wizyta u lekarza"
+    },
+    "2026-12-03": {
+      "w": [
+        {
+          "id": "e75",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e76",
+          "p": "p-mobile",
+          "h": 2.5,
+          "x": "Powiadomienia push",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e77",
+          "p": "p-ds",
+          "h": 3.5,
+          "x": "Przegląd kontrastu",
+          "n": "Do dokończenia jutro"
+        },
+        {
+          "id": "e78",
+          "p": "p-crm",
+          "h": 1.5,
+          "x": "Obsługa błędów synchronizacji",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-04": {
+      "w": [
+        {
+          "id": "e79",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e80",
+          "p": "p-crm",
+          "h": 3,
+          "x": "Webhooki zamówień",
+          "n": ""
+        },
+        {
+          "id": "e81",
+          "p": "p-portal",
+          "h": 3.5,
+          "x": "Refaktor routingu",
+          "n": ""
+        },
+        {
+          "id": "e82",
+          "p": "p-mobile",
+          "h": 1,
+          "x": "Powiadomienia push",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-07": {
+      "w": [
+        {
+          "id": "e83",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e84",
+          "p": "p-ds",
+          "h": 4,
+          "x": "Ikony w Figmie",
+          "n": ""
+        },
+        {
+          "id": "e85",
+          "p": "p-portal",
+          "h": 2.5,
+          "x": "Formularz reklamacji",
+          "n": "Ustalone na callu z PM"
+        },
+        {
+          "id": "e86",
+          "p": "p-portal",
+          "h": 1,
+          "x": "Formularz reklamacji",
+          "n": "Wymaga konsultacji z backendem"
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-08": {
+      "w": [
+        {
+          "id": "e87",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e88",
+          "p": "p-mobile",
+          "h": 3.5,
+          "x": "Poprawki dostępności",
+          "n": ""
+        },
+        {
+          "id": "e89",
+          "p": "p-ds",
+          "h": 2,
+          "x": "Przegląd kontrastu",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e90",
+          "p": "p-portal",
+          "h": 2,
+          "x": "Warsztat z klientem",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-09": {
+      "w": [
+        {
+          "id": "e91",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e92",
+          "p": "p-int",
+          "h": 3,
+          "x": "Retrospektywa",
+          "n": "Czekam na feedback od klienta"
+        },
+        {
+          "id": "e93",
+          "p": "p-mobile",
+          "h": 3,
+          "x": "Code review",
+          "n": ""
+        },
+        {
+          "id": "e94",
+          "p": "p-int",
+          "h": 1.5,
+          "x": "Onboarding nowej osoby",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-10": {
+      "w": [
+        {
+          "id": "e95",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e96",
+          "p": "p-mobile",
+          "h": 3.5,
+          "x": "Tryb offline",
+          "n": "Ustalone na callu z PM"
+        },
+        {
+          "id": "e97",
+          "p": "p-ds",
+          "h": 4,
+          "x": "Ikony w Figmie",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-11": {
+      "w": [
+        {
+          "id": "e98",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e99",
+          "p": "p-portal",
+          "h": 3,
+          "x": "Przegląd makiet panelu klienta",
+          "n": "Blokuje nas dostęp do środowiska testowego"
+        },
+        {
+          "id": "e100",
+          "p": "p-mobile",
+          "h": 0.5,
+          "x": "Poprawki dostępności",
+          "n": "Ustalone na callu z PM"
+        }
+      ],
+      "n": "Krótszy dzień — wizyta u lekarza"
+    },
+    "2026-12-14": {
+      "w": [
+        {
+          "id": "e101",
+          "p": "p-int",
+          "h": 0.5,
+          "x": "Daily i planowanie sprintu",
+          "n": ""
+        },
+        {
+          "id": "e102",
+          "p": "p-mobile",
+          "h": 5,
+          "x": "Tryb offline",
+          "n": ""
+        },
+        {
+          "id": "e103",
+          "p": "p-crm",
+          "h": 2.5,
+          "x": "Webhooki zamówień",
+          "n": ""
+        }
+      ],
+      "n": ""
+    },
+    "2026-12-15": {
+      "w": [],
+      "n": "",
+      "v": true
+    }
+  }
+}

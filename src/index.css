@@ -1,0 +1,255 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: "Inter Variable", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+    --color-highlight: var(--highlight);
+    --color-primary-2: var(--primary-2);
+    --color-success: var(--success);
+                                    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Neutralne: szarości z tintą primary (OKLCH, odcień 204°). Paleta aplikacji zmapowana na zmienne shadcn (jedno źródło prawdy). */
+:root {
+    --background: oklch(0.975 0.005 204);
+    --foreground: oklch(0.2 0.012 204);
+    --card: oklch(0.995 0.002 204);
+    --card-foreground: oklch(0.2 0.012 204);
+    --popover: oklch(0.995 0.002 204);
+    --popover-foreground: oklch(0.2 0.012 204);
+    --primary: #0d7680;
+    --primary-foreground: #ffffff;
+    --primary-2: oklch(0.55 0.18 295);
+    --glow: oklch(0.52 0.09 205 / 0.3);
+    --secondary: oklch(0.93 0.01 204);
+    --secondary-foreground: oklch(0.2 0.012 204);
+    --muted: oklch(0.955 0.007 204);
+    --muted-foreground: oklch(0.5 0.016 204);
+    --accent: oklch(0.955 0.007 204);
+    --accent-foreground: oklch(0.2 0.012 204);
+    --destructive: #990f3d;
+    --highlight: #990f3d;
+    --success: #0d7680;
+    --border: oklch(0.91 0.009 204);
+    --input: oklch(0.87 0.012 204);
+    --ring: #0d7680;
+    --chart-1: #0d7680;
+    --chart-2: #990f3d;
+    --chart-3: #d09019;
+    --chart-4: #2b5fa8;
+    --chart-5: #4f8a3c;
+    --radius: 0.125rem;
+}
+
+.dark {
+    /* Centrum dowodzenia: głęboki granat, cyjan systemowy, bursztyn dla alertów */
+    --background: oklch(0.12 0.025 240);
+    --foreground: oklch(0.95 0.015 210);
+    --card: oklch(0.16 0.03 235 / 0.72);
+    --card-foreground: oklch(0.95 0.015 210);
+    --popover: oklch(0.15 0.03 235 / 0.94);
+    --popover-foreground: oklch(0.95 0.015 210);
+    --primary: oklch(0.84 0.14 200);
+    --primary-2: oklch(0.68 0.16 250);
+    --primary-foreground: oklch(0.14 0.03 230);
+    --secondary: oklch(0.8 0.12 200 / 0.08);
+    --secondary-foreground: oklch(0.95 0.015 210);
+    --muted: oklch(0.8 0.12 200 / 0.05);
+    --muted-foreground: oklch(0.7 0.04 215);
+    --accent: oklch(0.8 0.12 200 / 0.1);
+    --accent-foreground: oklch(0.95 0.015 210);
+    --destructive: oklch(0.68 0.2 25);
+    --highlight: oklch(0.82 0.16 75);
+    --success: oklch(0.84 0.14 200);
+    --border: oklch(0.8 0.12 200 / 0.16);
+    --input: oklch(0.8 0.12 200 / 0.24);
+    --ring: oklch(0.84 0.14 200);
+    --glow: oklch(0.84 0.14 200 / 0.4);
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  /* Inter: nowocześniejsze alternatywy glifów (a, l, cyfry) */
+  html { font-feature-settings: "cv11", "ss01", "ss03"; }
+  h1, h2, h3 { @apply font-medium leading-[1.05] tracking-tight; }
+  dialog::backdrop { background: oklch(0.1 0.02 230 / 0.55); backdrop-filter: blur(6px); }
+  ::selection { background: var(--glow); }
+
+  /* Tło centrum dowodzenia: poświata, siatka taktyczna (32 px, co 4. linia mocniejsza) */
+  .dark body {
+    background:
+      radial-gradient(70rem 40rem at 50% -10%, oklch(0.6 0.12 210 / 0.22), transparent 65%),
+      linear-gradient(oklch(0.8 0.12 200 / 0.07) 1px, transparent 1px) 0 0 / 128px 128px,
+      linear-gradient(90deg, oklch(0.8 0.12 200 / 0.07) 1px, transparent 1px) 0 0 / 128px 128px,
+      linear-gradient(oklch(0.8 0.12 200 / 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, oklch(0.8 0.12 200 / 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--background);
+    background-attachment: fixed;
+  }
+  /* Skanlinie i winieta nad całością (bez wpływu na kliknięcia) */
+  .dark body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(to bottom, oklch(0 0 0 / 0.07) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 55%, oklch(0.05 0.02 240 / 0.55) 100%);
+  }
+  /* Pas skanera przesuwający się po ekranie */
+  .dark body::before {
+    content: "";
+    position: fixed;
+    inset-inline: 0;
+    top: -20vh;
+    height: 20vh;
+    z-index: 99;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, oklch(0.84 0.14 200 / 0.05), transparent);
+    animation: hud-scan 9s linear infinite;
+  }
+}
+@keyframes hud-scan { to { transform: translateY(140vh); } }
+@media (prefers-reduced-motion: reduce) { .dark body::before { animation: none; display: none; } }
+
+/* Gradient marki: tło przycisków głównych i tekst wyróżnień */
+@utility bg-brand {
+  background-image: linear-gradient(120deg, var(--primary), var(--primary-2));
+}
+@utility text-brand {
+  background-image: linear-gradient(120deg, var(--primary), var(--primary-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Szkło: rozmycie tła pod półprzezroczystą powierzchnią */
+@utility glass {
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Wykres „Orbity”: migotanie gwiazd i pulsowanie słońca */
+@keyframes orbit-twinkle { 0%, 100% { opacity: 0.15 } 50% { opacity: 0.8 } }
+@keyframes orbit-pulse { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+.orbit-twinkle { animation: orbit-twinkle 3s ease-in-out infinite; }
+.orbit-pulse { animation: orbit-pulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .orbit-twinkle, .orbit-pulse { animation: none; } }
+
+/* Ekran „Rozlicz miesiąc” */
+@keyframes settle-reveal {
+  from { clip-path: circle(0 at var(--ox) var(--oy)); }
+  to { clip-path: circle(150vmax at var(--ox) var(--oy)); }
+}
+.settle-reveal { animation: settle-reveal 0.75s cubic-bezier(0.7, 0, 0.2, 1) both; }
+@keyframes settle-rise {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.settle-rise { animation: settle-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0s); }
+@keyframes settle-aurora { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.settle-aurora { animation: settle-aurora 36s linear infinite; }
+@keyframes settle-burst {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(0); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); opacity: 0; }
+}
+.settle-burst { animation: settle-burst 1.5s cubic-bezier(0.1, 0.7, 0.2, 1) both; animation-delay: var(--d); }
+@keyframes settle-glow {
+  0%, 100% { filter: drop-shadow(0 0 14px var(--glow)); }
+  50% { filter: drop-shadow(0 0 34px var(--glow)); }
+}
+.settle-glow { animation: settle-glow 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .settle-reveal, .settle-rise, .settle-aurora, .settle-burst, .settle-glow { animation: none; }
+}
+
+/* --- Centrum dowodzenia: narzędzia HUD --- */
+/* Narożniki-klamry panelu (tło-obraz, więc działa z bg-card i szkłem) */
+@utility hud-corners {
+  --hc: oklch(0.84 0.14 200 / 0.75);
+  --hl: 14px;
+  --ht: 1.5px;
+  background-image:
+    linear-gradient(var(--hc), var(--hc)), linear-gradient(var(--hc), var(--hc)),
+    linear-gradient(var(--hc), var(--hc)), linear-gradient(var(--hc), var(--hc)),
+    linear-gradient(var(--hc), var(--hc)), linear-gradient(var(--hc), var(--hc)),
+    linear-gradient(var(--hc), var(--hc)), linear-gradient(var(--hc), var(--hc));
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-size:
+    var(--hl) var(--ht), var(--ht) var(--hl), var(--hl) var(--ht), var(--ht) var(--hl),
+    var(--hl) var(--ht), var(--ht) var(--hl), var(--hl) var(--ht), var(--ht) var(--hl);
+  background-repeat: no-repeat;
+}
+/* Ścięte rogi (przyciski główne) */
+@utility hud-cut {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+/* Etykieta HUD: monospace, wersaliki, rozstrzelenie */
+@utility hud-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+/* Tekst świecący jak na monitorze */
+@utility hud-glow {
+  text-shadow: 0 0 12px oklch(0.84 0.14 200 / 0.55), 0 0 2px oklch(0.84 0.14 200 / 0.6);
+}
+/* Mrugająca dioda statusu */
+@keyframes hud-blink { 0%, 60%, 100% { opacity: 1 } 70%, 90% { opacity: 0.25 } }
+.hud-blink { animation: hud-blink 2.4s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .hud-blink { animation: none; } }
+
+/* Obracający się łuk skanera na tarczach wykresów */
+@keyframes hud-spin { to { transform: rotate(360deg); } }
+.hud-spin { animation: hud-spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .hud-spin { animation: none; } }
